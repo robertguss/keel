@@ -1,6 +1,9 @@
 # ⚓ Keel Data Stack
 
 [![CI](https://github.com/robertguss/keel-stack/actions/workflows/ci.yml/badge.svg)](https://github.com/robertguss/keel-stack/actions/workflows/ci.yml)
+[![Docs](https://img.shields.io/badge/docs-keel.robertguss.com-38bdf8.svg)](https://keel.robertguss.com)
+[![Live Demos](https://img.shields.io/badge/demos-interactive%20HTML-34d399.svg)](https://keel.robertguss.com/demos/)
+[![Sponsor](https://img.shields.io/badge/sponsor-robertguss.com-f59e0b.svg)](https://robertguss.com/sponsors)
 [![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](#license)
 
 **An 18-tool suite of single-binary, blazing-fast Rust CLIs for modern data engineering, proof-carrying SQL auditing, leak-free point-in-time feature stores, zero-Python ML scoring + TreeSHAP + drift + evaluation + local NLP, analytics trust, FERPA/PII scrubbing, Excel/spreadsheet workflows, and local-first SQLite/PostgreSQL pipelines — designed from day one for both Humans (DX) and AI Agents (AX).**
@@ -115,6 +118,17 @@ Every tool in the Keel Data Stack follows the same predictable contract:
 
 ---
 
+## Live Interactive Demos
+
+Zero-CDN, self-contained HTML reports generated directly by Keel binaries on 100% synthetic datasets — browse all demos at **[keel.robertguss.com/demos](https://keel.robertguss.com/demos/)**:
+
+- **[Interactive ER Diagram & Implicit FK Catalog (`mapkeel`)](https://keel.robertguss.com/demos/mapkeel-erd.html)** — Introspected SQLite catalog (`4` tables, `976` rows) discovering declared FKs, an inferred implicit FK (`100.0%` key overlap), and unindexed-FK warnings.
+- **[Dataset Profile & Quality Alerts (`statkeel`)](https://keel.robertguss.com/demos/statkeel-profile.html)** — Full EDA profile (`720 × 8` table, `1.53%` missingness, candidate key detection, skewness and correlation alerts).
+- **[Tamper-Evident Binary Model Card (`evalkeel`)](https://keel.robertguss.com/demos/evalkeel-model-card.html)** — Synthetic retention model comparison (`n=600`, `PR-AUC 0.7915`, `ROC-AUC 0.7825`, `+0.0737 ΔPR-AUC` vs baseline, subgroup fairness parity).
+- **[Offline Browser NLP Playground (`textkeel`)](https://keel.robertguss.com/demos/textkeel-playground.html)** — Word `(1,2)`-gram TF-IDF + L2 logistic ticket classifier (`180` docs, `3` classes, `424` features trained in `7 ms`, `100.0%` held-out macro-F1).
+
+---
+
 ## Quick Install
 
 ### Install all 18 tools from GitHub Releases (prebuilt wheels via `uv` — no Rust compiler needed)
@@ -216,6 +230,12 @@ evalkeel binary oof_preds.parquet --y had_dfw --p risk_prob --group program --ht
 # 5. Zero-PII local text classification & offline browser playground export
 textkeel train notes.csv --text note_text --label category --out notes.tk.json --export-browser playground.html
 ```
+
+---
+
+## Sponsors & Support
+
+If the Keel Data Stack replaces brittle ETL glue in your workflow, consider supporting ongoing maintenance and binary releases via **[GitHub Sponsors](https://github.com/sponsors/robertguss)** or **[robertguss.com/sponsors](https://robertguss.com/sponsors)**.
 
 ---
 
