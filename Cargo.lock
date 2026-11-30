@@ -1819,6 +1819,7 @@ dependencies = [
  "feakeel",
  "fetchkeel",
  "keel-core",
+ "keel-graph",
  "litekeel",
  "loadkeel",
  "mapkeel",
@@ -1845,6 +1846,27 @@ dependencies = [
  "clap",
  "serde",
  "serde_json",
+ "tempfile",
+ "thiserror",
+ "toml",
+]
+
+[[package]]
+name = "keel-graph"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "ignore",
+ "indexmap",
+ "keel-core",
+ "mapkeel",
+ "maskkeel",
+ "rusqlite",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "sqlkeel",
+ "sqlparser",
  "tempfile",
  "thiserror",
  "toml",

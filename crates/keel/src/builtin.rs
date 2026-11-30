@@ -100,7 +100,7 @@ pub fn pack_command(args: &[OsString], format: OutputFormat) -> i32 {
         .first()
         .map(|value| value.to_string_lossy().to_string())
     else {
-        eprintln!("usage: keel pack <list|canvas> [args...]");
+        eprintln!("usage: keel pack <list|info|canvas> [args...]");
         return keel_core::envelope::EXIT_ERROR;
     };
     if action == "list" {
@@ -120,8 +120,59 @@ pub fn pack_command(args: &[OsString], format: OutputFormat) -> i32 {
         emit_payload(&payload, format, &human, &human);
         return keel_core::envelope::EXIT_OK;
     }
+    if action == "info" {
+        let Some(name) = args.get(1).map(|value| value.to_string_lossy().to_string()) else {
+            eprintln!("usage: keel pack info <name>");
+            return keel_core::envelope::EXIT_ERROR;
+        };
+        let canvas_role = "Canvas Data 2 synchronization and schema export pack";
+        let Some((enabled, role, subcommands)) = engines()
+            .into_iter()
+            .find(|engine| engine.is_pack && (engine.verb == name || engine.legacy_name == name))
+            .map(|pack| {
+                let subcommands = (pack.clap_command)()
+                    .get_subcommands()
+                    .map(|command| command.get_name().to_string())
+                    .filter(|name| name != "help")
+                    .collect::<Vec<_>>();
+                (true, pack.role.to_string(), subcommands)
+            })
+            .or_else(|| {
+                (name == "canvas" || name == "dapkeel")
+                    .then(|| (false, canvas_role.to_string(), Vec::<String>::new()))
+            })
+        else {
+            eprintln!("unknown pack '{name}'; run `keel pack list` to inspect enabled packs");
+            return keel_core::envelope::EXIT_ERROR;
+        };
+        let payload = json!({
+            "ok": true,
+            "name": "canvas",
+            "legacy_name": "dapkeel",
+            "enabled": enabled,
+            "feature": "pack-canvas",
+            "role": role,
+            "subcommands": subcommands,
+            "convention": "keel pack canvas <subcommand> [args...]"
+        });
+        let human = format!(
+            "pack canvas (dapkeel) | enabled={} | subcommands: {}
+",
+            enabled,
+            payload["subcommands"]
+                .as_array()
+                .map(|items| items
+                    .iter()
+                    .filter_map(|item| item.as_str())
+                    .collect::<Vec<_>>()
+                    .join(", "))
+                .unwrap_or_default()
+        );
+        emit_payload(&payload, format, &human, &human);
+        return keel_core::envelope::EXIT_OK;
+    }
     if action != "canvas" {
-        eprintln!("unknown pack '{action}'; use `keel pack list`");
+        eprintln!("unknown pack '{action}'; use `keel pack list` or `keel pack info <name>`");
         return keel_core::envelope::EXIT_ERROR;
     }
     let mut forwarded = Vec::new();

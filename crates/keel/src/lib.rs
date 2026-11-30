@@ -1,9 +1,11 @@
 mod builtin;
 mod describe;
+mod graph_cmd;
 mod registry;
 
 use builtin::{doctor_command, extract_format, pack_command, shims_command, skill_command};
 use describe::render_describe;
+use graph_cmd::{graph_command, init_command};
 use keel_core::cli::OutputFormat;
 use registry::{core_engines, find_dispatch_engine, find_legacy};
 use std::ffi::OsString;
@@ -86,6 +88,8 @@ where
         "skill" => return skill_command(&builtin_args),
         "shims" => return builtin_with_format(&builtin_args, shims_command),
         "doctor" => return builtin_with_format(&builtin_args, doctor_command),
+        "init" => return builtin_with_format(&builtin_args, init_command),
+        "graph" => return builtin_with_format(&builtin_args, graph_command),
         "pack" => return builtin_with_format(&builtin_args, pack_command),
         _ => {}
     }
@@ -322,7 +326,7 @@ fn print_help() {
         .collect::<Vec<_>>()
         .join("\n");
     println!(
-        "keel {}\nUnified Keel data-stack CLI\n\nUsage:\n  keel <verb> [args...]\n  keel <hub-command> [args...]\n\nHub commands:\n  describe  Inspect the live CLI schema tree\n  skill     Print or install the compact agent router skill\n  shims     Install, inspect, or remove legacy binary symlinks\n  doctor    Report installation health\n  pack      List or dispatch first-party packs\n\nCore engines:\n{verbs}\n\nGlobal projection:\n  --format <auto|human|agent|json|md>\n  --fields <csv>\n  --max-tokens <n>\n  --no-color\n\nLegacy engine names and multi-call argv[0] shims are also supported.",
+        "keel {}\nUnified Keel data-stack CLI\n\nUsage:\n  keel <verb> [args...]\n  keel <hub-command> [args...]\n\nHub commands:\n  describe  Inspect the live CLI schema tree\n  skill     Print or install the compact agent router skill\n  shims     Install, inspect, or remove legacy binary symlinks\n  doctor    Report installation health\n  init      Initialize a .keel project graph\n  graph     Show, refresh, or verify the project graph\n  pack      List, inspect, or dispatch first-party packs\n\nCore engines:\n{verbs}\n\nGlobal projection:\n  --format <auto|human|agent|json|md>\n  --fields <csv>\n  --max-tokens <n>\n  --no-color\n\nLegacy engine names and multi-call argv[0] shims are also supported.",
         env!("CARGO_PKG_VERSION")
     );
 }

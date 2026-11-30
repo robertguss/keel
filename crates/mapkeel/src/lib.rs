@@ -459,7 +459,7 @@ fn load_or_introspect(
     ))
 }
 
-fn build_database_map(
+pub fn build_database_map(
     database: String,
     engine: String,
     tables: Vec<crate::model::TableInfo>,

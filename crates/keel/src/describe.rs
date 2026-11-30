@@ -24,7 +24,7 @@ fn render_human(path: &[String]) -> String {
             .collect::<Vec<_>>()
             .join(", ");
         return format!(
-            "keel hub commands: describe, skill, shims, doctor, pack\ncore verbs: {verbs}"
+            "keel hub commands: describe, skill, shims, doctor, init, graph, pack\ncore verbs: {verbs}"
         );
     }
     serde_json::to_string_pretty(&describe_json(path)).unwrap_or_else(|_| "{}".to_string())
@@ -82,6 +82,8 @@ fn root_json() -> Value {
             builtin_json("skill"),
             builtin_json("shims"),
             builtin_json("doctor"),
+            builtin_json("init"),
+            builtin_json("graph"),
             pack_json()
         ],
         "core_engines": core,
@@ -96,6 +98,7 @@ fn pack_json() -> Value {
         "about": "First-party Keel packs",
         "subcommands": [
             {"name": "list", "about": "List enabled first-party packs"},
+            {"name": "info", "about": "Inspect an enabled first-party pack"},
             {"name": "canvas", "legacy_name": "dapkeel", "enabled": canvas_enabled}
         ],
         "exit_codes": exit_codes()
@@ -146,6 +149,34 @@ fn builtin_json(name: &str) -> Value {
                 schema_arg("format", Some("format"), false, false, "FORMAT", (vec!["auto","human","agent","json","md"], vec!["auto"], None))
             ],
             "subcommands":[],
+            "exit_codes":exit_codes()
+        }),
+        "init" => json!({
+            "name":"init",
+            "about":"Initialize .keel project config and build the local data graph",
+            "args":[
+                schema_arg("db-url", None, false, false, "DB_URL", (vec![], vec![], None)),
+                schema_arg("dir", Some("dir"), false, false, "DIR", (vec![], vec![], None)),
+                schema_arg("db", Some("db"), false, false, "DB_URL", (vec![], vec![], Some("DATABASE_URL"))),
+                schema_arg("force", Some("force"), false, false, "BOOL", (vec![], vec![], None)),
+                schema_arg("format", Some("format"), false, false, "FORMAT", (vec!["auto","human","agent","json","md"], vec!["auto"], None))
+            ],
+            "subcommands":[],
+            "exit_codes":exit_codes()
+        }),
+        "graph" => json!({
+            "name":"graph",
+            "about":"Show, refresh, or verify the initialized project data graph",
+            "args":[
+                schema_arg("dir", Some("dir"), false, false, "DIR", (vec![], vec![], None)),
+                schema_arg("db", Some("db"), false, false, "DB_URL", (vec![], vec![], Some("DATABASE_URL"))),
+                schema_arg("format", Some("format"), false, false, "FORMAT", (vec!["auto","human","agent","json","md"], vec!["auto"], None))
+            ],
+            "subcommands":[
+                {"name":"show","args":[],"subcommands":[],"exit_codes":exit_codes()},
+                {"name":"refresh","args":[],"subcommands":[],"exit_codes":exit_codes()},
+                {"name":"verify","args":[],"subcommands":[],"exit_codes":exit_codes()}
+            ],
             "exit_codes":exit_codes()
         }),
         _ => json!({"name":name,"error":"unknown command","exit_codes":exit_codes()}),
