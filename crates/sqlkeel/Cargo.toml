@@ -11,6 +11,7 @@ keywords = ["sql", "postgres", "linter", "static-analysis", "odcs"]
 categories = ["command-line-utilities", "development-tools", "database"]
 
 [dependencies]
+keel-core = { workspace = true }
 clap = { workspace = true, features = ["env"] }
 ignore = { workspace = true }
 indexmap = { workspace = true }

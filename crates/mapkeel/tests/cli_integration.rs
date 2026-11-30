@@ -124,7 +124,7 @@ fn map_sqlite_discovers_implicit_fks_anomalies_and_renders_html_mermaid_md() {
     assert!(md.contains("A001_MISSING_PRIMARY_KEY"));
 
     // --fail-on-high should exit 1 because of A001_MISSING_PRIMARY_KEY
-    mapkeel()
+    let out = mapkeel()
         .args([
             "map",
             &format!("sqlite://{}", db_path.display()),
@@ -133,7 +133,24 @@ fn map_sqlite_discovers_implicit_fks_anomalies_and_renders_html_mermaid_md() {
             "agent",
         ])
         .assert()
-        .code(1);
+        .code(1)
+        .get_output()
+        .stdout
+        .clone();
+    let v: serde_json::Value = serde_json::from_slice(&out).unwrap();
+    assert!(v["high_anomaly_count"].as_u64().unwrap() > 0);
+
+    mapkeel()
+        .args([
+            "map",
+            &format!("sqlite://{}", db_path.display()),
+            "--fail-on-high",
+            "--format",
+            "md",
+        ])
+        .assert()
+        .code(1)
+        .stdout(predicate::str::contains("database:"));
 }
 
 #[test]
@@ -206,7 +223,7 @@ fn diff_detects_breaking_schema_drift_from_snapshot_vs_live_sqlite() {
     drop(c1);
 
     // Save v1 JSON snapshot
-    mapkeel()
+    let out = mapkeel()
         .args([
             "map",
             &format!("sqlite://{}", db_v1.display()),
@@ -217,7 +234,12 @@ fn diff_detects_breaking_schema_drift_from_snapshot_vs_live_sqlite() {
             "agent",
         ])
         .assert()
-        .success();
+        .success()
+        .get_output()
+        .stdout
+        .clone();
+    let v: serde_json::Value = serde_json::from_slice(&out).unwrap();
+    assert_eq!(v["table_count"], 2);
 
     // v2 drops legacy_audit (breaking!), drops legacy_col (breaking!), tightens email to NOT NULL (breaking!),
     // adds a new table missing a PK (new anomaly!), and adds a nullable bio column (compatible).
@@ -277,7 +299,7 @@ fn diff_detects_breaking_schema_drift_from_snapshot_vs_live_sqlite() {
     );
 
     // Diff v1 snapshot vs v1 DB -> IDENTICAL (exit 0!)
-    mapkeel()
+    let out = mapkeel()
         .args([
             "diff",
             snap.to_str().unwrap(),
@@ -285,6 +307,23 @@ fn diff_detects_breaking_schema_drift_from_snapshot_vs_live_sqlite() {
             "--fail-on-any",
             "--format",
             "agent",
+        ])
+        .assert()
+        .success()
+        .get_output()
+        .stdout
+        .clone();
+    let v: serde_json::Value = serde_json::from_slice(&out).unwrap();
+    assert_eq!(v["verdict"], "IDENTICAL");
+
+    mapkeel()
+        .args([
+            "diff",
+            snap.to_str().unwrap(),
+            &format!("sqlite://{}", db_v1.display()),
+            "--fail-on-any",
+            "--format",
+            "md",
         ])
         .assert()
         .success()

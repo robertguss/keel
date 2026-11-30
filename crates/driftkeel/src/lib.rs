@@ -45,8 +45,9 @@ fn try_load_baseline_json(path: &Path) -> Result<Option<BaselineSnapshot>, Strin
 }
 
 fn dispatch(cli: Cli) -> Result<u8, String> {
+    let format = cli.format;
     match cli.command {
-        Command::Skill { install, format: _ } => {
+        Command::Skill { install } => {
             skill::handle_skill(install.as_deref())?;
             Ok(0)
         }
@@ -58,7 +59,6 @@ fn dispatch(cli: Cli) -> Result<u8, String> {
             label_col,
             ignore,
             categorical,
-            format,
         } => {
             let table = read_table(&input)?;
             let snap = build_snapshot(
@@ -129,7 +129,6 @@ fn dispatch(cli: Cli) -> Result<u8, String> {
             ece_fail,
             fail_on,
             html: html_path,
-            format,
         } => {
             let (baseline, raw_ref) = if let Some(snap) = try_load_baseline_json(&reference)? {
                 (snap, None)

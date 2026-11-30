@@ -14,8 +14,9 @@ use compiler::{compile_postgres_sql, emit_auditkeel_rules};
 use owo_colors::OwoColorize;
 use spec::{FeatureSpec, FindingSeverity, STARTER_TOML, validate_spec};
 fn dispatch(cli: Cli) -> Result<u8, String> {
+    let format = cli.format;
     match cli.command {
-        Command::Skill { install, format: _ } => {
+        Command::Skill { install } => {
             skill::handle_skill(install.as_deref())?;
             Ok(0)
         }
@@ -30,10 +31,7 @@ fn dispatch(cli: Cli) -> Result<u8, String> {
             println!("Wrote starter feature spec -> {}", out.display());
             Ok(0)
         }
-        Command::Validate {
-            spec: spec_path,
-            format,
-        } => {
+        Command::Validate { spec: spec_path } => {
             let sp = FeatureSpec::from_file(&spec_path)?;
             let report = validate_spec(&sp);
             match format.resolve() {
@@ -73,7 +71,6 @@ fn dispatch(cli: Cli) -> Result<u8, String> {
             mode,
             out,
             emit_audit_rules,
-            format,
         } => {
             let sp = FeatureSpec::from_file(&spec_path)?;
             let val = validate_spec(&sp);
@@ -162,7 +159,6 @@ fn dispatch(cli: Cli) -> Result<u8, String> {
             mode,
             limit,
             out,
-            format,
         } => {
             let sp = FeatureSpec::from_file(&spec_path)?;
             let val = validate_spec(&sp);

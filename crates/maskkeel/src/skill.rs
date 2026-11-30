@@ -89,10 +89,8 @@ maskkeel verify prod_lake.db dev_lake.db --allow-subset --html receipt.html
 "#;
 
 pub fn install_skill(target_dir: &str) -> Result<String> {
-    let dir = Path::new(target_dir);
-    std::fs::create_dir_all(dir).map_err(|e| MaskkeelError::io(e, target_dir))?;
-    let file = dir.join("SKILL.md");
-    std::fs::write(&file, SKILL_MD)
-        .map_err(|e| MaskkeelError::io(e, &file.display().to_string()))?;
-    Ok(file.display().to_string())
+    let target_file =
+        keel_core::skill::install_skill_file(Path::new(target_dir), "maskkeel", SKILL_MD)
+            .map_err(|e| MaskkeelError::io(e, target_dir))?;
+    Ok(target_file.display().to_string())
 }

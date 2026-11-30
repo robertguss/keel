@@ -113,7 +113,7 @@ pub enum Commands {
         #[arg(long)]
         query: Option<String>,
         /// Optional read-only database URL (postgres://... or sqlite:///path.db) for live waterfall & spot-check.
-        #[arg(long, env = "DATABASE_URL")]
+        #[arg(long, alias = "dsn", env = "DATABASE_URL")]
         db: Option<String>,
         /// Optional TOML file defining table-level domain guardrails (required filters).
         #[arg(long)]
@@ -151,7 +151,7 @@ pub enum Commands {
         /// Candidate source (file, sqlite:///db#table, or postgres://...#schema.table). Omit when using --db + --candidate-query.
         candidate: Option<String>,
         /// Shared read-only DB URL (postgres://... or sqlite:///path.db) for comparing --baseline-query vs --candidate-query.
-        #[arg(long, env = "DATABASE_URL")]
+        #[arg(long, alias = "dsn", env = "DATABASE_URL")]
         db: Option<String>,
         /// Baseline SQL query (inline SELECT/WITH or path to a .sql file) run against --db.
         #[arg(long)]

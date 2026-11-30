@@ -72,17 +72,13 @@ fn exit_code_for(findings: &[Finding], fail_on: FailOn) -> u8 {
 }
 
 fn dispatch(cli: Cli) -> Result<u8, String> {
+    let format = cli.format;
     match cli.command {
-        Command::Skill { install, format: _ } => {
+        Command::Skill { install } => {
             skill::handle_skill(install.as_deref())?;
             Ok(0)
         }
-        Command::Check {
-            file,
-            sql,
-            format,
-            fail_on,
-        } => {
+        Command::Check { file, sql, fail_on } => {
             let (source, raw_sql) = read_sql_input(file.as_deref(), sql.as_deref())?;
             let parsed = parse::analyze_sql(&raw_sql)?;
             let report = AuditReport::from_static(&source, &raw_sql, &parsed);
@@ -99,7 +95,6 @@ fn dispatch(cli: Cli) -> Result<u8, String> {
             max_fanout,
             timeout_secs,
             html: html_path,
-            format,
             fail_on,
         } => {
             let (source, raw_sql) = read_sql_input(file.as_deref(), sql.as_deref())?;
@@ -165,7 +160,6 @@ fn dispatch(cli: Cli) -> Result<u8, String> {
             key,
             timeout_secs,
             html: html_path,
-            format,
             fail_on_drift,
         } => {
             let old_sql = fs::read_to_string(&old_file)

@@ -15,8 +15,9 @@ use io_data::read_table;
 use nlp::{Prediction, TextKeelModel, train_model};
 use owo_colors::OwoColorize;
 fn dispatch(cli: Cli) -> Result<u8, String> {
+    let format = cli.format;
     match cli.command {
-        Command::Skill { install, format: _ } => {
+        Command::Skill { install } => {
             skill::handle_skill(install.as_deref())?;
             Ok(0)
         }
@@ -34,7 +35,6 @@ fn dispatch(cli: Cli) -> Result<u8, String> {
             seed,
             min_macro_f1,
             export_browser,
-            format,
         } => {
             let t0 = Instant::now();
             let table = read_table(&input)?;
@@ -166,7 +166,6 @@ fn dispatch(cli: Cli) -> Result<u8, String> {
             id_col,
             top_phrases,
             out,
-            format,
         } => {
             let t0 = Instant::now();
             let model = TextKeelModel::from_file(&model_path)?;

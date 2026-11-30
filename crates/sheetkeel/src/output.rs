@@ -13,6 +13,7 @@ pub enum OutputFormat {
     Human,
     Agent,
     Json,
+    Md,
 }
 
 impl OutputFormat {
@@ -40,6 +41,13 @@ pub fn print_error(err: &SheetkeelError, fmt: OutputFormat) {
             );
         }
         OutputFormat::Agent => {
+            let env = err.to_envelope();
+            eprintln!(
+                "{}",
+                serde_json::to_string(&env).unwrap_or_else(|_| "{}".to_string())
+            );
+        }
+        OutputFormat::Md => {
             eprintln!("ERROR [{}]: {}", err.code(), err);
             if !err.fix_hint().is_empty() {
                 eprintln!("HINT: {}", err.fix_hint());
@@ -68,6 +76,12 @@ pub fn print_inspect(report: &InspectReport, fmt: OutputFormat) {
             );
         }
         OutputFormat::Agent => {
+            println!(
+                "{}",
+                serde_json::to_string(report).unwrap_or_else(|_| "{}".to_string())
+            );
+        }
+        OutputFormat::Md => {
             println!(
                 "# sheetkeel inspect | workbook=`{}` | sheets={}",
                 report.path, report.sheet_count
@@ -140,6 +154,12 @@ pub fn print_export(report: &ExportReport, fmt: OutputFormat) {
         }
         OutputFormat::Agent => {
             println!(
+                "{}",
+                serde_json::to_string(report).unwrap_or_else(|_| "{}".to_string())
+            );
+        }
+        OutputFormat::Md => {
+            println!(
                 "# sheetkeel export | format={} | sheets={}",
                 report.format,
                 report.exported.len()
@@ -181,6 +201,12 @@ pub fn print_pack(report: &PackReport, fmt: OutputFormat) {
         }
         OutputFormat::Agent => {
             println!(
+                "{}",
+                serde_json::to_string(report).unwrap_or_else(|_| "{}".to_string())
+            );
+        }
+        OutputFormat::Md => {
+            println!(
                 "# sheetkeel pack | output=`{}` | sheets={}",
                 report.output,
                 report.sheets.len()
@@ -220,6 +246,12 @@ pub fn print_diff(report: &DiffReport, fmt: OutputFormat) {
             );
         }
         OutputFormat::Agent => {
+            println!(
+                "{}",
+                serde_json::to_string(report).unwrap_or_else(|_| "{}".to_string())
+            );
+        }
+        OutputFormat::Md => {
             println!(
                 "# sheetkeel diff | identical={} | sheets_changed={} | cell_changes={}",
                 report.identical, report.sheets_changed, report.total_cell_changes

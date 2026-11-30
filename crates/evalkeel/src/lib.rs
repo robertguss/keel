@@ -33,8 +33,9 @@ fn write_html_file(path: &std::path::Path, content: &str) -> Result<(), String> 
 }
 
 fn dispatch(cli: Cli) -> Result<u8, String> {
+    let format = cli.format;
     match cli.command {
-        Command::Skill { install, format: _ } => {
+        Command::Skill { install } => {
             skill::handle_skill(install.as_deref())?;
             Ok(0)
         }
@@ -54,7 +55,6 @@ fn dispatch(cli: Cli) -> Result<u8, String> {
             max_ece,
             max_group_tpr_gap,
             html: html_path,
-            format,
         } => {
             let input_sha = hash_file_sha256(&input)?;
             let table = read_table(&input)?;
@@ -154,7 +154,6 @@ fn dispatch(cli: Cli) -> Result<u8, String> {
             min_r2,
             min_coverage,
             html: html_path,
-            format,
         } => {
             let input_sha = hash_file_sha256(&input)?;
             let table = read_table(&input)?;

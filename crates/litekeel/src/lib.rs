@@ -371,6 +371,19 @@ fn run(cmd: Commands, fmt: ResolvedFormat) -> Result<i32> {
                 }
                 ResolvedFormat::Agent => {
                     println!(
+                        "{}",
+                        serde_json::to_string(&serde_json::json!({
+                            "ok": true,
+                            "index": idx_name,
+                            "table": table,
+                            "columns": columns,
+                            "unique": unique
+                        }))
+                        .unwrap_or_default()
+                    );
+                }
+                ResolvedFormat::Md => {
+                    println!(
                         "status: OK | index: {} | table: {} | columns: [{}] | unique: {}",
                         idx_name,
                         table,

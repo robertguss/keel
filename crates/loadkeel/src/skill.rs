@@ -1,5 +1,4 @@
 use crate::error::{LoadKeelError, Result};
-use std::fs;
 use std::path::{Path, PathBuf};
 
 pub const SKILL_MD: &str = r#"---
@@ -49,29 +48,10 @@ description: Bulk-load JSON, JSONL, CSV, TSV, Parquet, or stdin into PostgreSQL 
 "#;
 
 pub fn install_skill(target: &Path) -> Result<PathBuf> {
-    let dest = if target
-        .extension()
-        .and_then(|e| e.to_str())
-        .is_some_and(|e| e.eq_ignore_ascii_case("md"))
-    {
-        target.to_path_buf()
-    } else {
-        target.join("SKILL.md")
-    };
-
-    if let Some(parent) = dest.parent()
-        && !parent.as_os_str().is_empty()
-    {
-        fs::create_dir_all(parent).map_err(|source| LoadKeelError::IoWrite {
-            path: dest.clone(),
-            source,
-        })?;
-    }
-
-    fs::write(&dest, SKILL_MD).map_err(|source| LoadKeelError::IoWrite {
-        path: dest.clone(),
-        source,
-    })?;
-
-    Ok(dest)
+    keel_core::skill::install_skill_file(target, "loadkeel", SKILL_MD).map_err(|e| {
+        LoadKeelError::IoWrite {
+            path: target.join("loadkeel").join("SKILL.md"),
+            source: std::io::Error::other(e),
+        }
+    })
 }

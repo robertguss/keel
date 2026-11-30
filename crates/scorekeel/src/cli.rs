@@ -10,6 +10,9 @@ use clap::{Parser, Subcommand, ValueEnum};
     about = "Zero-Python pure-Rust LightGBM scorer & exact Lundberg TreeSHAP explainer (DX + AX)."
 )]
 pub struct Cli {
+    #[arg(long, global = true, value_enum, default_value_t = OutputFormat::Auto)]
+    pub format: OutputFormat,
+
     #[command(subcommand)]
     pub command: Command,
 }
@@ -52,10 +55,6 @@ pub enum Command {
     Inspect {
         /// Path to LightGBM text model (`booster.save_model("model.txt")`).
         model: PathBuf,
-
-        /// Output format: auto, human, json, or agent.
-        #[arg(long, value_enum, default_value_t = OutputFormat::Auto)]
-        format: OutputFormat,
     },
 
     /// Score CSV, JSONL, or Parquet rows in parallel with optional exact TreeSHAP explanations.
@@ -97,10 +96,6 @@ pub enum Command {
         /// Write a self-contained offline HTML scoring & SHAP summary report.
         #[arg(long)]
         html: Option<PathBuf>,
-
-        /// Output format: auto, human, json, or agent.
-        #[arg(long, value_enum, default_value_t = OutputFormat::Auto)]
-        format: OutputFormat,
     },
 
     /// Start a zero-dependency HTTP JSON scoring microservice (`GET /health`, `GET /model`, `POST /score`).
@@ -144,10 +139,6 @@ pub enum Command {
         /// Number of benchmark iterations over the input file.
         #[arg(long, default_value_t = 5)]
         iters: usize,
-
-        /// Output format: auto, human, json, or agent.
-        #[arg(long, value_enum, default_value_t = OutputFormat::Auto)]
-        format: OutputFormat,
     },
 
     /// Print or install the bundled SKILL.md manual for AI coding agents.
@@ -155,9 +146,5 @@ pub enum Command {
         /// Install SKILL.md into `<DIR>/scorekeel/SKILL.md` (default `.agents/skills`).
         #[arg(long, num_args = 0..=1, default_missing_value = ".agents/skills")]
         install: Option<PathBuf>,
-
-        /// Output format (accepted for Keel Stack CLI parity).
-        #[arg(long, value_enum, default_value_t = OutputFormat::Auto)]
-        format: OutputFormat,
     },
 }

@@ -42,6 +42,9 @@ impl OutputFormat {
     about = "Zero-Python Rust model-agnostic ML backtest, calibration, conformal coverage, fairness parity & HTML Model Card engine."
 )]
 pub struct Cli {
+    #[arg(long, global = true, value_enum, default_value_t = OutputFormat::Auto)]
+    pub format: OutputFormat,
+
     #[command(subcommand)]
     pub command: Command,
 }
@@ -94,9 +97,6 @@ pub enum Command {
         /// Write tamper-evident zero-CDN offline HTML Model Card
         #[arg(long)]
         html: Option<PathBuf>,
-        /// Output format (auto, human, json, agent)
-        #[arg(long, value_enum, default_value_t = OutputFormat::Auto)]
-        format: OutputFormat,
     },
 
     /// Evaluate regression, demand & conformal quantile predictions (MAE, RMSE, WMAPE, R2, P10-P90 coverage, capacity staffing)
@@ -142,9 +142,6 @@ pub enum Command {
         /// Write tamper-evident zero-CDN offline HTML Model Card
         #[arg(long)]
         html: Option<PathBuf>,
-        /// Output format (auto, human, json, agent)
-        #[arg(long, value_enum, default_value_t = OutputFormat::Auto)]
-        format: OutputFormat,
     },
 
     /// Print or install the bundled SKILL.md for AI coding agents
@@ -152,8 +149,5 @@ pub enum Command {
         /// Install SKILL.md into <dir>/evalkeel/SKILL.md (defaults to .agents/skills)
         #[arg(long, num_args = 0..=1, default_missing_value = ".agents/skills")]
         install: Option<PathBuf>,
-        /// Output format (kept for Keel stack CLI consistency)
-        #[arg(long, value_enum, default_value_t = OutputFormat::Auto)]
-        format: OutputFormat,
     },
 }

@@ -48,6 +48,9 @@ pub enum CompileMode {
     about = "Leak-free point-in-time ML feature store compiler & static temporal leakage linter for PostgreSQL LATERAL queries."
 )]
 pub struct Cli {
+    #[arg(long, global = true, value_enum, default_value_t = OutputFormat::Auto)]
+    pub format: OutputFormat,
+
     #[command(subcommand)]
     pub command: Command,
 }
@@ -65,9 +68,6 @@ pub enum Command {
     Validate {
         /// Declarative feature specification (.toml)
         spec: PathBuf,
-        /// Output format (auto, human, json, agent)
-        #[arg(long, value_enum, default_value_t = OutputFormat::Auto)]
-        format: OutputFormat,
     },
 
     /// Compile features.toml into verified zero-leakage PostgreSQL LATERAL SQL
@@ -83,9 +83,6 @@ pub enum Command {
         /// Also emit a matching auditkeel rules TOML file asserting grain uniqueness & zero fan-out
         #[arg(long)]
         emit_audit_rules: Option<PathBuf>,
-        /// Output format (auto, human, json, agent)
-        #[arg(long, value_enum, default_value_t = OutputFormat::Auto)]
-        format: OutputFormat,
     },
 
     /// Materialize features from PostgreSQL in a strictly READ ONLY transaction to CSV or JSONL
@@ -93,7 +90,12 @@ pub enum Command {
         /// Declarative feature specification (.toml)
         spec: PathBuf,
         /// PostgreSQL connection string (or DATABASE_URL env var)
-        #[arg(long, env = "DATABASE_URL", hide_env_values = true)]
+        #[arg(
+            long = "db",
+            alias = "dsn",
+            env = "DATABASE_URL",
+            hide_env_values = true
+        )]
         dsn: String,
         /// Compilation target: train or live
         #[arg(long, value_enum, default_value_t = CompileMode::Train)]
@@ -104,9 +106,6 @@ pub enum Command {
         /// Output file (.jsonl, .ndjson, .csv)
         #[arg(short, long)]
         out: PathBuf,
-        /// Output format for execution receipt (auto, human, json, agent)
-        #[arg(long, value_enum, default_value_t = OutputFormat::Auto)]
-        format: OutputFormat,
     },
 
     /// Print or install the bundled SKILL.md for AI coding agents
@@ -114,8 +113,5 @@ pub enum Command {
         /// Install SKILL.md into <dir>/feakeel/SKILL.md (defaults to .agents/skills)
         #[arg(long, num_args = 0..=1, default_missing_value = ".agents/skills")]
         install: Option<PathBuf>,
-        /// Output format (kept for Keel stack CLI consistency)
-        #[arg(long, value_enum, default_value_t = OutputFormat::Auto)]
-        format: OutputFormat,
     },
 }

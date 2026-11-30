@@ -313,7 +313,7 @@ fn test_jsonl_masking_and_skill_install() {
     )
     .unwrap();
 
-    maskkeel_cmd()
+    let out = maskkeel_cmd()
         .env("MASKKEEL_SALT", "env-salt-123")
         .args([
             "mask",
@@ -322,6 +322,25 @@ fn test_jsonl_masking_and_skill_install() {
             "--require-salt",
             "--format",
             "agent",
+        ])
+        .assert()
+        .success()
+        .get_output()
+        .stdout
+        .clone();
+    let v: Value = serde_json::from_slice(&out).unwrap();
+    assert_eq!(v["ok"], true);
+    assert_eq!(v["total_rows"], 2);
+
+    maskkeel_cmd()
+        .env("MASKKEEL_SALT", "env-salt-123")
+        .args([
+            "mask",
+            src.to_str().unwrap(),
+            dst.to_str().unwrap(),
+            "--require-salt",
+            "--format",
+            "md",
         ])
         .assert()
         .success()

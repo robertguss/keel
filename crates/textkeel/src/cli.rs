@@ -42,6 +42,9 @@ impl OutputFormat {
     about = "Zero-Python, zero-PII local Rust TF-IDF + Multinomial Logistic text classifier with phrase attribution & offline HTML playground export."
 )]
 pub struct Cli {
+    #[arg(long, global = true, value_enum, default_value_t = OutputFormat::Auto)]
+    pub format: OutputFormat,
+
     #[command(subcommand)]
     pub command: Command,
 }
@@ -88,9 +91,6 @@ pub enum Command {
         /// Optional self-contained offline browser playground HTML path
         #[arg(long)]
         export_browser: Option<PathBuf>,
-        /// Output format (auto, human, json, agent)
-        #[arg(long, value_enum, default_value_t = OutputFormat::Auto)]
-        format: OutputFormat,
     },
 
     /// Classify a single string (--text-str) or batch file locally with phrase attributions
@@ -114,9 +114,6 @@ pub enum Command {
         /// Write batch predictions to JSONL or CSV
         #[arg(short, long)]
         out: Option<PathBuf>,
-        /// Output format (auto, human, json, agent)
-        #[arg(long, value_enum, default_value_t = OutputFormat::Auto)]
-        format: OutputFormat,
     },
 
     /// Compile a trained model (.tk.json) into a zero-CDN interactive offline HTML browser playground
@@ -136,8 +133,5 @@ pub enum Command {
         /// Install SKILL.md into <dir>/textkeel/SKILL.md (defaults to .agents/skills)
         #[arg(long, num_args = 0..=1, default_missing_value = ".agents/skills")]
         install: Option<PathBuf>,
-        /// Output format (kept for Keel stack CLI consistency)
-        #[arg(long, value_enum, default_value_t = OutputFormat::Auto)]
-        format: OutputFormat,
     },
 }

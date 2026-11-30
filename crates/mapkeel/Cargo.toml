@@ -16,6 +16,7 @@ default = []
 vendored-tls = ["native-tls/vendored"]
 
 [dependencies]
+keel-core = { workspace = true }
 clap = { workspace = true, features = ["env"] }
 indexmap = { workspace = true }
 native-tls = { workspace = true }

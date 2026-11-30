@@ -11,6 +11,7 @@ pub enum OutputFormat {
     Human,
     Agent,
     Json,
+    Md,
 }
 
 impl OutputFormat {
@@ -26,6 +27,7 @@ impl OutputFormat {
             Self::Human => ResolvedFormat::Human,
             Self::Agent => ResolvedFormat::Agent,
             Self::Json => ResolvedFormat::Json,
+            Self::Md => ResolvedFormat::Md,
         }
     }
 }
@@ -35,6 +37,7 @@ pub enum ResolvedFormat {
     Human,
     Agent,
     Json,
+    Md,
 }
 
 pub fn print_error(err: &PgkeelError, fmt: ResolvedFormat) {
@@ -47,6 +50,13 @@ pub fn print_error(err: &PgkeelError, fmt: ResolvedFormat) {
             );
         }
         ResolvedFormat::Agent => {
+            let env = err.to_envelope();
+            eprintln!(
+                "{}",
+                serde_json::to_string(&env).unwrap_or_else(|_| "{}".to_string())
+            );
+        }
+        ResolvedFormat::Md => {
             let env = err.to_envelope();
             println!("status: ERROR");
             println!("code: {}", env.code);
@@ -70,6 +80,12 @@ pub fn print_plan(p: &MigrationPlan, fmt: ResolvedFormat) {
             );
         }
         ResolvedFormat::Agent => {
+            println!(
+                "{}",
+                serde_json::to_string(p).unwrap_or_else(|_| "{}".to_string())
+            );
+        }
+        ResolvedFormat::Md => {
             println!(
                 "status: PLAN | source: {:?} ({}) -> schema: {} | tables: {} | rows: {} | indexes: {} | fks: {} | sequences: {}",
                 p.source_kind,
@@ -164,6 +180,12 @@ pub fn print_migration(r: &MigrationReport, fmt: ResolvedFormat) {
         }
         ResolvedFormat::Agent => {
             println!(
+                "{}",
+                serde_json::to_string(r).unwrap_or_else(|_| "{}".to_string())
+            );
+        }
+        ResolvedFormat::Md => {
+            println!(
                 "status: {} | tables: {} | rows_copied: {} | indexes: {} | fks: {} | sequences_reset: {} | elapsed_ms: {}",
                 if r.ok { "PASS" } else { "FAIL" },
                 r.tables_migrated,
@@ -247,6 +269,12 @@ pub fn print_verify(r: &VerifyReport, fmt: ResolvedFormat) {
             );
         }
         ResolvedFormat::Agent => {
+            println!(
+                "{}",
+                serde_json::to_string(r).unwrap_or_else(|_| "{}".to_string())
+            );
+        }
+        ResolvedFormat::Md => {
             println!(
                 "status: {} | checked: {} | matched: {} | mismatched: {}",
                 if r.ok { "PASS" } else { "FAIL" },

@@ -11,6 +11,7 @@ keywords = ["etl", "rest-api", "pagination", "jsonl", "cli"]
 categories = ["command-line-utilities", "development-tools", "web-programming"]
 
 [dependencies]
+keel-core = { workspace = true }
 chrono = { workspace = true }
 clap = { workspace = true, features = ["env"] }
 indexmap = { workspace = true }

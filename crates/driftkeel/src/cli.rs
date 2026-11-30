@@ -48,6 +48,9 @@ pub enum FailOn {
     about = "Zero-Python Rust ML feature, prediction, and concept drift monitor (PSI, KS, JS, missingness, calibration ECE & HTML receipts)."
 )]
 pub struct Cli {
+    #[arg(long, global = true, value_enum, default_value_t = OutputFormat::Auto)]
+    pub format: OutputFormat,
+
     #[command(subcommand)]
     pub command: Command,
 }
@@ -76,9 +79,6 @@ pub enum Command {
         /// Comma-separated columns to force as categorical even if numeric-looking
         #[arg(long, value_delimiter = ',')]
         categorical: Vec<String>,
-        /// Output format (auto, human, json, agent)
-        #[arg(long, value_enum, default_value_t = OutputFormat::Auto)]
-        format: OutputFormat,
     },
 
     /// Compare a live batch against a saved baseline JSON or raw reference dataset
@@ -135,9 +135,6 @@ pub enum Command {
         /// Write self-contained zero-CDN offline HTML drift receipt
         #[arg(long)]
         html: Option<PathBuf>,
-        /// Output format (auto, human, json, agent)
-        #[arg(long, value_enum, default_value_t = OutputFormat::Auto)]
-        format: OutputFormat,
     },
 
     /// Print or install the bundled SKILL.md for AI coding agents
@@ -145,8 +142,5 @@ pub enum Command {
         /// Install SKILL.md into <dir>/driftkeel/SKILL.md (defaults to .agents/skills)
         #[arg(long, num_args = 0..=1, default_missing_value = ".agents/skills")]
         install: Option<PathBuf>,
-        /// Output format (kept for Keel stack CLI consistency)
-        #[arg(long, value_enum, default_value_t = OutputFormat::Auto)]
-        format: OutputFormat,
     },
 }

@@ -14,6 +14,7 @@ pub enum OutputFormat {
     Human,
     Agent,
     Json,
+    Md,
     Jsonl,
     Csv,
     Tsv,
@@ -32,6 +33,7 @@ impl OutputFormat {
             Self::Human => ResolvedFormat::Human,
             Self::Agent => ResolvedFormat::Agent,
             Self::Json => ResolvedFormat::Json,
+            Self::Md => ResolvedFormat::Md,
             Self::Jsonl => ResolvedFormat::Jsonl,
             Self::Csv => ResolvedFormat::Csv,
             Self::Tsv => ResolvedFormat::Tsv,
@@ -44,6 +46,7 @@ pub enum ResolvedFormat {
     Human,
     Agent,
     Json,
+    Md,
     Jsonl,
     Csv,
     Tsv,
@@ -59,6 +62,13 @@ pub fn print_error(err: &LitekeelError, fmt: ResolvedFormat) {
             );
         }
         ResolvedFormat::Agent => {
+            let env = err.to_envelope();
+            eprintln!(
+                "{}",
+                serde_json::to_string(&env).unwrap_or_else(|_| "{}".to_string())
+            );
+        }
+        ResolvedFormat::Md => {
             let env = err.to_envelope();
             println!("status: ERROR");
             println!("code: {}", env.code);
@@ -78,6 +88,12 @@ pub fn print_insert(r: &InsertReport, fmt: ResolvedFormat) {
             println!("{}", serde_json::to_string_pretty(r).unwrap_or_default());
         }
         ResolvedFormat::Agent => {
+            println!(
+                "{}",
+                serde_json::to_string(r).unwrap_or_else(|_| "{}".to_string())
+            );
+        }
+        ResolvedFormat::Md => {
             println!(
                 "status: OK | mode: {} | table: {} | rows: {} | created: {} | added_cols: [{}] | elapsed_ms: {} | rows_per_sec: {}",
                 r.mode,
@@ -120,6 +136,12 @@ pub fn print_tables(tables: &[TableSummary], fmt: ResolvedFormat) {
             }
         }
         ResolvedFormat::Agent => {
+            println!(
+                "{}",
+                serde_json::to_string(tables).unwrap_or_else(|_| "{}".to_string())
+            );
+        }
+        ResolvedFormat::Md => {
             println!("tables: {}", tables.len());
             for t in tables {
                 println!(
@@ -207,6 +229,12 @@ pub fn print_query(q: &QueryResult, fmt: ResolvedFormat) {
         }
         ResolvedFormat::Agent => {
             println!(
+                "{}",
+                serde_json::to_string(q).unwrap_or_else(|_| "{}".to_string())
+            );
+        }
+        ResolvedFormat::Md => {
+            println!(
                 "rows: {} | columns: [{}]",
                 q.row_count,
                 q.columns.join(", ")
@@ -233,6 +261,12 @@ pub fn print_fts(r: &FtsReport, fmt: ResolvedFormat) {
             println!("{}", serde_json::to_string_pretty(r).unwrap_or_default());
         }
         ResolvedFormat::Agent => {
+            println!(
+                "{}",
+                serde_json::to_string(r).unwrap_or_else(|_| "{}".to_string())
+            );
+        }
+        ResolvedFormat::Md => {
             println!(
                 "status: OK | fts_table: {} | columns: [{}] | tokenizer: {} | triggers: {} | rows_indexed: {}",
                 r.fts_table,
@@ -263,6 +297,12 @@ pub fn print_extract(r: &ExtractReport, fmt: ResolvedFormat) {
         }
         ResolvedFormat::Agent => {
             println!(
+                "{}",
+                serde_json::to_string(r).unwrap_or_else(|_| "{}".to_string())
+            );
+        }
+        ResolvedFormat::Md => {
+            println!(
                 "status: OK | source: {} | lookup: {} ({} distinct rows) | fk_column: {} | extracted: [{}]",
                 r.source_table,
                 r.lookup_table,
@@ -291,6 +331,12 @@ pub fn print_transform(r: &TransformReport, fmt: ResolvedFormat) {
             println!("{}", serde_json::to_string_pretty(r).unwrap_or_default());
         }
         ResolvedFormat::Agent => {
+            println!(
+                "{}",
+                serde_json::to_string(r).unwrap_or_else(|_| "{}".to_string())
+            );
+        }
+        ResolvedFormat::Md => {
             println!(
                 "status: OK | table: {} | rows_preserved: {} | columns: [{}]",
                 r.table,
@@ -321,6 +367,12 @@ pub fn print_analysis(cols: &[ColumnAnalysis], fmt: ResolvedFormat) {
             }
         }
         ResolvedFormat::Agent => {
+            println!(
+                "{}",
+                serde_json::to_string(cols).unwrap_or_else(|_| "{}".to_string())
+            );
+        }
+        ResolvedFormat::Md => {
             println!("analyzed_columns: {}", cols.len());
             for c in cols {
                 let top: Vec<String> = c
@@ -374,6 +426,12 @@ pub fn print_optimize(r: &OptimizeReport, fmt: ResolvedFormat) {
             println!("{}", serde_json::to_string_pretty(r).unwrap_or_default());
         }
         ResolvedFormat::Agent => {
+            println!(
+                "{}",
+                serde_json::to_string(r).unwrap_or_else(|_| "{}".to_string())
+            );
+        }
+        ResolvedFormat::Md => {
             println!(
                 "status: OK | database: {} | bytes_before: {} | bytes_after: {} | bytes_saved: {} | fts_optimized: {}",
                 r.database, r.bytes_before, r.bytes_after, r.bytes_saved, r.fts_tables_optimized

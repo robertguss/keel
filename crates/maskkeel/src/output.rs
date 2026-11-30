@@ -10,6 +10,7 @@ pub enum OutputFormat {
     Human,
     Agent,
     Json,
+    Md,
 }
 
 impl OutputFormat {
@@ -37,6 +38,13 @@ pub fn print_error(err: &MaskkeelError, fmt: OutputFormat) {
             );
         }
         OutputFormat::Agent => {
+            let env = err.to_envelope();
+            eprintln!(
+                "{}",
+                serde_json::to_string(&env).unwrap_or_else(|_| "{}".to_string())
+            );
+        }
+        OutputFormat::Md => {
             eprintln!("ERROR [{}]: {}", err.code(), err);
             if !err.fix_hint().is_empty() {
                 eprintln!("HINT: {}", err.fix_hint());
@@ -65,6 +73,12 @@ pub fn print_scan(report: &ScanReport, written_config: Option<&str>, fmt: Output
             );
         }
         OutputFormat::Agent => {
+            println!(
+                "{}",
+                serde_json::to_string(report).unwrap_or_else(|_| "{}".to_string())
+            );
+        }
+        OutputFormat::Md => {
             println!(
                 "# maskkeel scan ({}) | tables={} | pii_columns={}",
                 report.source_kind, report.tables_scanned, report.pii_columns_found
@@ -140,6 +154,12 @@ pub fn print_mask(report: &MaskReport, fmt: OutputFormat) {
         }
         OutputFormat::Agent => {
             println!(
+                "{}",
+                serde_json::to_string(report).unwrap_or_else(|_| "{}".to_string())
+            );
+        }
+        OutputFormat::Md => {
+            println!(
                 "# maskkeel mask | ok={} | tables={} | rows={} | masked_cols={} | salt_fp={}",
                 report.ok,
                 report.tables_masked,
@@ -195,6 +215,12 @@ pub fn print_verify(report: &VerifyReport, html_out: Option<&str>, fmt: OutputFo
             );
         }
         OutputFormat::Agent => {
+            println!(
+                "{}",
+                serde_json::to_string(report).unwrap_or_else(|_| "{}".to_string())
+            );
+        }
+        OutputFormat::Md => {
             let status = if report.ok { "PASS" } else { "FAIL" };
             println!(
                 "# maskkeel verify | status={} | tables={} | row_counts_matched={} | key_cardinality_preserved={} | pii_leaks={}",

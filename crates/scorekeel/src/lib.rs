@@ -44,12 +44,13 @@ fn parse_platt(raw: Option<&str>) -> Result<Option<(f64, f64)>, String> {
 }
 
 fn dispatch(cli: Cli) -> Result<u8, String> {
+    let format = cli.format;
     match cli.command {
-        Command::Skill { install, format: _ } => {
+        Command::Skill { install } => {
             skill::handle_skill(install.as_deref())?;
             Ok(0)
         }
-        Command::Inspect { model, format } => {
+        Command::Inspect { model } => {
             let m = LgbmModel::from_file(&model)?;
             let max_depth = m.trees.iter().map(|t| t.max_depth()).max().unwrap_or(0);
             let avg_leaves = m.trees.iter().map(|t| t.num_leaves as f64).sum::<f64>()
@@ -122,7 +123,6 @@ fn dispatch(cli: Cli) -> Result<u8, String> {
             labels,
             out,
             html: html_path,
-            format,
         } => {
             let t0 = Instant::now();
             let m = LgbmModel::from_file(&model)?;
@@ -336,7 +336,6 @@ fn dispatch(cli: Cli) -> Result<u8, String> {
             input,
             shap: compute_shap,
             iters,
-            format,
         } => {
             let m = LgbmModel::from_file(&model)?;
             let records = read_records(&input)?;

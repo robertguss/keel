@@ -11,6 +11,7 @@ pub enum OutputFormat {
     Human,
     Agent,
     Json,
+    Md,
 }
 
 impl OutputFormat {
@@ -26,6 +27,7 @@ impl OutputFormat {
             Self::Human => ResolvedFormat::Human,
             Self::Agent => ResolvedFormat::Agent,
             Self::Json => ResolvedFormat::Json,
+            Self::Md => ResolvedFormat::Md,
         }
     }
 }
@@ -35,6 +37,7 @@ pub enum ResolvedFormat {
     Human,
     Agent,
     Json,
+    Md,
 }
 
 pub fn print_error(err: &MapkeelError, fmt: ResolvedFormat) {
@@ -47,6 +50,13 @@ pub fn print_error(err: &MapkeelError, fmt: ResolvedFormat) {
             );
         }
         ResolvedFormat::Agent => {
+            let env = err.to_envelope();
+            eprintln!(
+                "{}",
+                serde_json::to_string(&env).unwrap_or_else(|_| "{}".to_string())
+            );
+        }
+        ResolvedFormat::Md => {
             let env = err.to_envelope();
             println!("status: ERROR");
             println!("code: {}", env.code);
@@ -70,6 +80,12 @@ pub fn print_map(m: &DatabaseMap, fmt: ResolvedFormat) {
             );
         }
         ResolvedFormat::Agent => {
+            println!(
+                "{}",
+                serde_json::to_string(m).unwrap_or_else(|_| "{}".to_string())
+            );
+        }
+        ResolvedFormat::Md => {
             println!(
                 "database: {} ({}) | schemas: {} | tables: {} | views: {} | rows: {} | declared_fks: {} | inferred_edges: {} | high_anomalies: {}",
                 m.database,
@@ -249,6 +265,12 @@ pub fn print_edges(edges: &[InferredEdge], fmt: ResolvedFormat) {
             );
         }
         ResolvedFormat::Agent => {
+            println!(
+                "{}",
+                serde_json::to_string(edges).unwrap_or_else(|_| "{}".to_string())
+            );
+        }
+        ResolvedFormat::Md => {
             println!("discovered_edges: {}", edges.len());
             for e in edges {
                 let norm = e
@@ -306,6 +328,12 @@ pub fn print_diff(r: &SchemaDiffReport, fmt: ResolvedFormat) {
             );
         }
         ResolvedFormat::Agent => {
+            println!(
+                "{}",
+                serde_json::to_string(r).unwrap_or_else(|_| "{}".to_string())
+            );
+        }
+        ResolvedFormat::Md => {
             println!(
                 "verdict: {} | ok: {} | baseline: {} -> candidate: {} | changes: {} | breaking: {} | new_anomalies: {}",
                 r.verdict,

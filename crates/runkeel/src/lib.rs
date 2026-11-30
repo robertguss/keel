@@ -128,6 +128,6 @@ where
         .build()
     {
         Ok(runtime) => runtime.block_on(run_from_args_async(args)),
-        Err(_) => 1,
+        Err(_) => keel_core::envelope::EXIT_ERROR,
     }
 }

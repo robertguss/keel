@@ -10,6 +10,9 @@ use clap::{Parser, Subcommand, ValueEnum};
     about = "Proof-Carrying SQL Analysis Auditor for PostgreSQL (DX + AX)."
 )]
 pub struct Cli {
+    #[arg(long, global = true, value_enum, default_value_t = OutputFormat::Auto)]
+    pub format: OutputFormat,
+
     #[command(subcommand)]
     pub command: Command,
 }
@@ -65,7 +68,12 @@ pub enum Command {
         sql: Option<String>,
 
         /// PostgreSQL connection URL (or set DATABASE_URL).
-        #[arg(long, env = "DATABASE_URL", hide_env_values = true)]
+        #[arg(
+            long = "db",
+            alias = "dsn",
+            env = "DATABASE_URL",
+            hide_env_values = true
+        )]
         dsn: String,
 
         /// Expected entity grain key column(s), comma-separated (e.g. `student_id` or `sid,tid`).
@@ -92,10 +100,6 @@ pub enum Command {
         #[arg(long)]
         html: Option<PathBuf>,
 
-        /// Output format: auto (TTY=human, pipe=json), human, json, or agent.
-        #[arg(long, value_enum, default_value_t = OutputFormat::Auto)]
-        format: OutputFormat,
-
         /// Exit code 1 threshold: error (default), warn, or none.
         #[arg(long, value_enum, default_value_t = FailOn::Error)]
         fail_on: FailOn,
@@ -109,10 +113,6 @@ pub enum Command {
         /// Inline SQL query string (alternative to FILE).
         #[arg(long)]
         sql: Option<String>,
-
-        /// Output format: auto, human, json, or agent.
-        #[arg(long, value_enum, default_value_t = OutputFormat::Auto)]
-        format: OutputFormat,
 
         /// Exit code 1 threshold: error (default), warn, or none.
         #[arg(long, value_enum, default_value_t = FailOn::Error)]
@@ -128,7 +128,12 @@ pub enum Command {
         new_file: PathBuf,
 
         /// PostgreSQL connection URL (or set DATABASE_URL).
-        #[arg(long, env = "DATABASE_URL", hide_env_values = true)]
+        #[arg(
+            long = "db",
+            alias = "dsn",
+            env = "DATABASE_URL",
+            hide_env_values = true
+        )]
         dsn: String,
 
         /// Entity key column(s), comma-separated, to compute added/dropped keys.
@@ -143,10 +148,6 @@ pub enum Command {
         #[arg(long)]
         html: Option<PathBuf>,
 
-        /// Output format: auto, human, json, or agent.
-        #[arg(long, value_enum, default_value_t = OutputFormat::Auto)]
-        format: OutputFormat,
-
         /// Return exit code 1 if row count, key overlap, or numeric aggregates drifted.
         #[arg(long, default_value_t = false)]
         fail_on_drift: bool,
@@ -157,9 +158,5 @@ pub enum Command {
         /// Install SKILL.md into `<DIR>/auditkeel/SKILL.md` (default `.agents/skills`).
         #[arg(long, num_args = 0..=1, default_missing_value = ".agents/skills")]
         install: Option<PathBuf>,
-
-        /// Output format (accepted for Keel Stack CLI parity).
-        #[arg(long, value_enum, default_value_t = OutputFormat::Auto)]
-        format: OutputFormat,
     },
 }

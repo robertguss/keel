@@ -13,6 +13,7 @@ pub enum OutputFormat {
     Human,
     Agent,
     Json,
+    Md,
 }
 
 impl OutputFormat {
@@ -28,6 +29,7 @@ impl OutputFormat {
             Self::Human => ResolvedFormat::Human,
             Self::Agent => ResolvedFormat::Agent,
             Self::Json => ResolvedFormat::Json,
+            Self::Md => ResolvedFormat::Md,
         }
     }
 }
@@ -37,6 +39,7 @@ pub enum ResolvedFormat {
     Human,
     Agent,
     Json,
+    Md,
 }
 
 pub fn print_error(err: &StatkeelError, fmt: ResolvedFormat) {
@@ -49,6 +52,13 @@ pub fn print_error(err: &StatkeelError, fmt: ResolvedFormat) {
             );
         }
         ResolvedFormat::Agent => {
+            let env = err.to_envelope();
+            eprintln!(
+                "{}",
+                serde_json::to_string(&env).unwrap_or_else(|_| "{}".to_string())
+            );
+        }
+        ResolvedFormat::Md => {
             let env = err.to_envelope();
             println!("status: ERROR");
             println!("code: {}", env.code);
@@ -72,6 +82,12 @@ pub fn print_profile(p: &DatasetProfile, fmt: ResolvedFormat) {
             );
         }
         ResolvedFormat::Agent => {
+            println!(
+                "{}",
+                serde_json::to_string(p).unwrap_or_else(|_| "{}".to_string())
+            );
+        }
+        ResolvedFormat::Md => {
             println!(
                 "dataset: {} ({})\nrows: {} | cols: {} | missing: {:.2}% | duplicates: {} ({:.2}%){}",
                 p.dataset,
@@ -198,6 +214,12 @@ pub fn print_join(r: &JoinReport, fmt: ResolvedFormat) {
             );
         }
         ResolvedFormat::Agent => {
+            println!(
+                "{}",
+                serde_json::to_string(r).unwrap_or_else(|_| "{}".to_string())
+            );
+        }
+        ResolvedFormat::Md => {
             println!(
                 "status: {} | risk: {} | cardinality: {}",
                 if r.ok { "PASS" } else { "FAIL" },
@@ -340,6 +362,12 @@ pub fn print_audit(r: &AuditReport, fmt: ResolvedFormat) {
             );
         }
         ResolvedFormat::Agent => {
+            println!(
+                "{}",
+                serde_json::to_string(r).unwrap_or_else(|_| "{}".to_string())
+            );
+        }
+        ResolvedFormat::Md => {
             println!(
                 "verdict: {} | ok: {} | mode: {} | final_rows: {} | high: {} | medium: {} | info: {}",
                 r.verdict,
@@ -545,6 +573,12 @@ pub fn print_compare(r: &CompareReport, fmt: ResolvedFormat) {
             );
         }
         ResolvedFormat::Agent => {
+            println!(
+                "{}",
+                serde_json::to_string(r).unwrap_or_else(|_| "{}".to_string())
+            );
+        }
+        ResolvedFormat::Md => {
             let pct_s = r
                 .row_delta_pct
                 .map(|p| format!(" ({p:+.2}%)"))

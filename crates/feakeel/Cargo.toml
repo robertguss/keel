@@ -15,6 +15,7 @@ default = []
 vendored-tls = ["native-tls/vendored"]
 
 [dependencies]
+keel-core = { workspace = true }
 chrono = { workspace = true }
 clap = { workspace = true, features = ["env"] }
 csv = { workspace = true }

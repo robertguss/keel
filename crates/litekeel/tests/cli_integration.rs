@@ -154,8 +154,23 @@ fn end_to_end_insert_flatten_alter_upsert_fts_search_extract_transform_analyze_o
         .stdout(predicate::str::contains("1,Systematic Theology,Theology"))
         .stdout(predicate::str::contains("4,Apologetics Primer,Apologetics"));
 
-    litekeel()
+    let out = litekeel()
         .args(["analyze", db_s, "departments", "--format", "agent"])
+        .assert()
+        .success()
+        .get_output()
+        .stdout
+        .clone();
+    let v: serde_json::Value = serde_json::from_slice(&out).unwrap();
+    assert!(
+        v.as_array()
+            .unwrap()
+            .iter()
+            .any(|c| c["table"] == "departments" && c["column"] == "name")
+    );
+
+    litekeel()
+        .args(["analyze", db_s, "departments", "--format", "md"])
         .assert()
         .success()
         .stdout(predicate::str::contains("departments.name"));
@@ -166,8 +181,25 @@ fn end_to_end_insert_flatten_alter_upsert_fts_search_extract_transform_analyze_o
         .success()
         .stdout(predicate::str::contains("\"ok\": true"));
 
-    litekeel()
+    let out = litekeel()
         .args(["tables", db_s, "--format", "agent"])
+        .assert()
+        .success()
+        .get_output()
+        .stdout
+        .clone();
+    let v: serde_json::Value = serde_json::from_slice(&out).unwrap();
+    let names: Vec<&str> = v
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(|t| t["name"].as_str())
+        .collect();
+    assert!(names.contains(&"articles"));
+    assert!(names.contains(&"departments"));
+
+    litekeel()
+        .args(["tables", db_s, "--format", "md"])
         .assert()
         .success()
         .stdout(predicate::str::contains("articles"))

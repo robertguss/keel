@@ -109,14 +109,8 @@ fn parse_rfc3339(raw: &str, flag: &str) -> Result<DateTime<Utc>, DapError> {
 
 fn handle_skill(args: &SkillArgs, fmt: ResolvedFormat) -> Result<(), DapError> {
     if let Some(dir) = &args.install {
-        let target_dir = dir.join("dapkeel");
-        fs::create_dir_all(&target_dir).map_err(|e| {
-            DapError::io(format!("Failed creating '{}': {e}", target_dir.display()))
-        })?;
-        let target_file = target_dir.join("SKILL.md");
-        fs::write(&target_file, SKILL_MD).map_err(|e| {
-            DapError::io(format!("Failed writing '{}': {e}", target_file.display()))
-        })?;
+        let target_file = keel_core::skill::install_skill_file(dir, "dapkeel", SKILL_MD)
+            .map_err(|e| DapError::io(e.to_string()))?;
         #[derive(Serialize)]
         struct Resp {
             ok: bool,
@@ -1073,6 +1067,6 @@ where
         .build()
     {
         Ok(runtime) => runtime.block_on(run_from_args_async(args)),
-        Err(_) => 1,
+        Err(_) => keel_core::envelope::EXIT_ERROR,
     }
 }

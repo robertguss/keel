@@ -11,6 +11,7 @@ keywords = ["ml", "evaluation", "calibration", "fairness", "cli"]
 categories = ["command-line-utilities", "science", "development-tools"]
 
 [dependencies]
+keel-core = { workspace = true }
 arrow-array = { workspace = true }
 arrow-cast = { workspace = true }
 arrow-schema = { workspace = true }

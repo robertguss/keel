@@ -11,6 +11,7 @@ keywords = ["dag", "pipeline", "etl", "orchestrator", "cli"]
 categories = ["command-line-utilities", "development-tools"]
 
 [dependencies]
+keel-core = { workspace = true }
 chrono = { workspace = true }
 clap = { workspace = true, features = ["env"] }
 indexmap = { workspace = true }

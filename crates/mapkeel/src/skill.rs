@@ -44,11 +44,7 @@ description: Zero-Java, zero-Graphviz Rust SchemaSpy replacement for database ca
 "#;
 
 pub fn install_skill(dir: &Path) -> Result<String> {
-    let target_dir = dir.join("mapkeel");
-    std::fs::create_dir_all(&target_dir)
-        .map_err(|e| MapkeelError::io(e, &target_dir.display().to_string()))?;
-    let target_file = target_dir.join("SKILL.md");
-    std::fs::write(&target_file, SKILL_MD)
-        .map_err(|e| MapkeelError::io(e, &target_file.display().to_string()))?;
+    let target_file = keel_core::skill::install_skill_file(dir, "mapkeel", SKILL_MD)
+        .map_err(|e| MapkeelError::io(e, &dir.display().to_string()))?;
     Ok(target_file.display().to_string())
 }

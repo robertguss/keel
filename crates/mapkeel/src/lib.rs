@@ -383,6 +383,18 @@ fn run(cmd: Commands, fmt: ResolvedFormat) -> Result<i32> {
                 }
                 ResolvedFormat::Agent => {
                     println!(
+                        "{}",
+                        serde_json::to_string(&serde_json::json!({
+                            "ok": true,
+                            "format": contract_format,
+                            "count": files.len(),
+                            "files": files
+                        }))
+                        .unwrap_or_else(|_| "{}".to_string())
+                    );
+                }
+                ResolvedFormat::Md => {
+                    println!(
                         "status: OK | format: {} | contracts_written: {}",
                         contract_format,
                         files.len()

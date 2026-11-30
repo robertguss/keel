@@ -164,7 +164,7 @@ fn join_detects_fanout_and_leading_zero_normalization_fix() {
     assert!(html_path.exists());
 
     // Threshold enforcement should exit 1 when --min-left-coverage 50 is violated.
-    statkeel()
+    let out = statkeel()
         .args([
             "join",
             populi_csv.to_str().unwrap(),
@@ -177,6 +177,28 @@ fn join_detects_fanout_and_leading_zero_normalization_fix() {
             "50",
             "--format",
             "agent",
+        ])
+        .assert()
+        .code(1)
+        .get_output()
+        .stdout
+        .clone();
+    let v: serde_json::Value = serde_json::from_slice(&out).unwrap();
+    assert_eq!(v["ok"], false);
+
+    statkeel()
+        .args([
+            "join",
+            populi_csv.to_str().unwrap(),
+            canvas_csv.to_str().unwrap(),
+            "--left-key",
+            "person_id",
+            "--right-key",
+            "sis_user_id",
+            "--min-left-coverage",
+            "50",
+            "--format",
+            "md",
         ])
         .assert()
         .code(1)
@@ -491,7 +513,7 @@ fn compare_detects_schema_ks_tvd_and_key_row_diff_and_renders_html() {
     assert!(html.contains("Baseline"));
 
     // Threshold enforcement: --fail-on-row-diff exits 1
-    statkeel()
+    let out = statkeel()
         .args([
             "compare",
             base_csv.to_str().unwrap(),
@@ -501,6 +523,25 @@ fn compare_detects_schema_ks_tvd_and_key_row_diff_and_renders_html() {
             "--fail-on-row-diff",
             "--format",
             "agent",
+        ])
+        .assert()
+        .code(1)
+        .get_output()
+        .stdout
+        .clone();
+    let v: serde_json::Value = serde_json::from_slice(&out).unwrap();
+    assert_eq!(v["verdict"], "FAIL");
+
+    statkeel()
+        .args([
+            "compare",
+            base_csv.to_str().unwrap(),
+            cand_csv.to_str().unwrap(),
+            "--key",
+            "student_id",
+            "--fail-on-row-diff",
+            "--format",
+            "md",
         ])
         .assert()
         .code(1)

@@ -11,6 +11,7 @@ keywords = ["excel", "xlsx", "spreadsheet", "parquet", "sqlite"]
 categories = ["command-line-utilities", "development-tools", "encoding"]
 
 [dependencies]
+keel-core = { workspace = true }
 arrow-array = { workspace = true }
 arrow-schema = { workspace = true }
 calamine = { workspace = true }

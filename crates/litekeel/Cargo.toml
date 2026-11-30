@@ -11,6 +11,7 @@ keywords = ["sqlite", "sqlite-utils", "fts5", "etl", "cli"]
 categories = ["command-line-utilities", "development-tools", "database"]
 
 [dependencies]
+keel-core = { workspace = true }
 clap = { workspace = true, features = ["env"] }
 csv = { workspace = true }
 indexmap = { workspace = true }

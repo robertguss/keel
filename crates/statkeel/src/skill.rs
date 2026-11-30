@@ -56,11 +56,7 @@ Whenever asked to analyze data or join multiple sources (e.g., Populi SIS + Canv
 "#;
 
 pub fn install_skill(dir: &Path) -> Result<String> {
-    let target_dir = dir.join("statkeel");
-    std::fs::create_dir_all(&target_dir)
-        .map_err(|e| StatkeelError::io(e, &target_dir.display().to_string()))?;
-    let target_file = target_dir.join("SKILL.md");
-    std::fs::write(&target_file, SKILL_MD)
-        .map_err(|e| StatkeelError::io(e, &target_file.display().to_string()))?;
+    let target_file = keel_core::skill::install_skill_file(dir, "statkeel", SKILL_MD)
+        .map_err(|e| StatkeelError::io(e, &dir.display().to_string()))?;
     Ok(target_file.display().to_string())
 }

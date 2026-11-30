@@ -11,6 +11,7 @@ keywords = ["nlp", "tfidf", "text-classification", "ml", "cli"]
 categories = ["command-line-utilities", "science", "text-processing"]
 
 [dependencies]
+keel-core = { workspace = true }
 arrow-array = { workspace = true }
 arrow-cast = { workspace = true }
 arrow-schema = { workspace = true }
