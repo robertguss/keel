@@ -1,0 +1,267 @@
+use crate::registry::{core_engines, find_engine};
+use keel_core::cli::{OutputFormat, ResolvedFormat};
+use serde_json::{Value, json};
+
+pub fn render_describe(path: &[String], format: OutputFormat) -> String {
+    let resolved = format.resolve();
+    match resolved {
+        ResolvedFormat::Json => {
+            serde_json::to_string_pretty(&describe_json(path)).unwrap_or_else(|_| "{}".to_string())
+        }
+        ResolvedFormat::Agent => {
+            serde_json::to_string(&describe_json(path)).unwrap_or_else(|_| "{}".to_string())
+        }
+        ResolvedFormat::Md => render_markdown(),
+        ResolvedFormat::Human => render_human(path),
+    }
+}
+
+fn render_human(path: &[String]) -> String {
+    if path.is_empty() {
+        let verbs = core_engines()
+            .iter()
+            .map(|engine| engine.verb)
+            .collect::<Vec<_>>()
+            .join(", ");
+        return format!(
+            "keel hub commands: describe, skill, shims, doctor, pack\ncore verbs: {verbs}"
+        );
+    }
+    serde_json::to_string_pretty(&describe_json(path)).unwrap_or_else(|_| "{}".to_string())
+}
+
+fn describe_json(path: &[String]) -> Value {
+    if path.is_empty() {
+        return root_json();
+    }
+    let Some((first, rest)) = path.split_first() else {
+        return root_json();
+    };
+    if first == "pack" {
+        if let Some(pack) = rest.first()
+            && pack == "canvas"
+        {
+            if let Some(engine) = find_engine("canvas") {
+                let command = select_command((engine.clap_command)(), &rest[1..]);
+                return command_json(&command);
+            }
+            return json!({
+                "name": "canvas",
+                "enabled": false,
+                "error": "keel was compiled without the pack-canvas feature"
+            });
+        }
+        return pack_json();
+    }
+    if let Some(engine) = find_engine(first) {
+        let command = select_command((engine.clap_command)(), rest);
+        return command_json(&command);
+    }
+    builtin_json(first)
+}
+
+fn root_json() -> Value {
+    let core = core_engines()
+        .iter()
+        .map(|engine| {
+            json!({
+                "name": engine.verb,
+                "legacy_name": engine.legacy_name,
+                "role": engine.role,
+                "subcommands": engine_subcommand_names((engine.clap_command)()),
+                "schema": command_json(&(engine.clap_command)())
+            })
+        })
+        .collect::<Vec<_>>();
+    json!({
+        "name": "keel",
+        "version": env!("CARGO_PKG_VERSION"),
+        "about": "Unified Keel data-stack CLI",
+        "commands": [
+            builtin_json("describe"),
+            builtin_json("skill"),
+            builtin_json("shims"),
+            builtin_json("doctor"),
+            pack_json()
+        ],
+        "core_engines": core,
+        "exit_codes": exit_codes()
+    })
+}
+
+fn pack_json() -> Value {
+    let canvas_enabled = find_engine("canvas").is_some();
+    json!({
+        "name": "pack",
+        "about": "First-party Keel packs",
+        "subcommands": [
+            {"name": "list", "about": "List enabled first-party packs"},
+            {"name": "canvas", "legacy_name": "dapkeel", "enabled": canvas_enabled}
+        ],
+        "exit_codes": exit_codes()
+    })
+}
+
+fn builtin_json(name: &str) -> Value {
+    match name {
+        "describe" => json!({
+            "name":"describe",
+            "about":"Inspect the live CLI command tree",
+            "args":[
+                schema_arg("path", None, false, true, "PATH", (vec![], vec![], None)),
+                schema_arg("format", Some("format"), false, false, "FORMAT", (vec!["auto","human","agent","json","md"], vec!["auto"], None))
+            ],
+            "subcommands":[],
+            "exit_codes":exit_codes()
+        }),
+        "skill" => json!({
+            "name":"skill",
+            "about":"Print or install the compact keel router SKILL.md",
+            "args":[
+                schema_arg("install", Some("install"), false, false, "DIR", (vec![], vec![], None)),
+                schema_arg("format", Some("format"), false, false, "FORMAT", (vec!["auto","human","agent","json","md"], vec!["auto"], None))
+            ],
+            "subcommands":[],
+            "exit_codes":exit_codes()
+        }),
+        "shims" => json!({
+            "name":"shims",
+            "about":"Install, inspect, or remove legacy multi-call binary symlinks",
+            "args":[
+                schema_arg("dir", Some("dir"), false, false, "DIR", (vec![], vec![], None)),
+                schema_arg("format", Some("format"), false, false, "FORMAT", (vec!["auto","human","agent","json","md"], vec!["auto"], None))
+            ],
+            "subcommands":[
+                {"name":"install","args":[],"subcommands":[],"exit_codes":exit_codes()},
+                {"name":"status","args":[],"subcommands":[],"exit_codes":exit_codes()},
+                {"name":"uninstall","args":[],"subcommands":[],"exit_codes":exit_codes()}
+            ],
+            "exit_codes":exit_codes()
+        }),
+        "doctor" => json!({
+            "name":"doctor",
+            "about":"Report keel installation health",
+            "args":[
+                schema_arg("shims-dir", Some("shims-dir"), false, false, "DIR", (vec![], vec![], None)),
+                schema_arg("format", Some("format"), false, false, "FORMAT", (vec!["auto","human","agent","json","md"], vec!["auto"], None))
+            ],
+            "subcommands":[],
+            "exit_codes":exit_codes()
+        }),
+        _ => json!({"name":name,"error":"unknown command","exit_codes":exit_codes()}),
+    }
+}
+
+fn schema_arg(
+    name: &str,
+    long: Option<&str>,
+    required: bool,
+    multiple: bool,
+    value_name: &str,
+    values: (Vec<&str>, Vec<&str>, Option<&str>),
+) -> Value {
+    json!({
+        "name": name,
+        "long": long,
+        "short": null,
+        "required": required,
+        "global": long == Some("format"),
+        "multiple": multiple,
+        "value_name": [value_name],
+        "possible_values": values.0,
+        "default_values": values.1,
+        "env": values.2
+    })
+}
+
+fn select_command(mut command: clap::Command, path: &[String]) -> clap::Command {
+    for segment in path {
+        let Some(subcommand) = command
+            .get_subcommands()
+            .find(|subcommand| subcommand.get_name() == segment)
+            .cloned()
+        else {
+            break;
+        };
+        command = subcommand;
+    }
+    command
+}
+
+fn command_json(command: &clap::Command) -> Value {
+    json!({
+        "name": command.get_name(),
+        "about": command.get_about().map(ToString::to_string),
+        "version": command.get_version(),
+        "args": command.get_arguments().map(arg_json).collect::<Vec<_>>(),
+        "subcommands": command.get_subcommands().map(command_json).collect::<Vec<_>>(),
+        "exit_codes": exit_codes()
+    })
+}
+
+fn arg_json(arg: &clap::Arg) -> Value {
+    let possible_values = arg
+        .get_possible_values()
+        .iter()
+        .map(|value| value.get_name().to_string())
+        .collect::<Vec<_>>();
+    let default_values = arg
+        .get_default_values()
+        .iter()
+        .map(|value| value.to_string_lossy().to_string())
+        .collect::<Vec<_>>();
+    let value_names = arg
+        .get_value_names()
+        .map(|names| names.iter().map(ToString::to_string).collect::<Vec<_>>())
+        .unwrap_or_default();
+    let multiple = matches!(
+        arg.get_action(),
+        clap::ArgAction::Append | clap::ArgAction::Count
+    ) || arg
+        .get_num_args()
+        .map(|range| range.max_values() != 1)
+        .unwrap_or(false);
+    json!({
+        "name": arg.get_id().to_string(),
+        "long": arg.get_long(),
+        "short": arg.get_short().map(|value| value.to_string()),
+        "required": arg.is_required_set(),
+        "global": arg.is_global_set(),
+        "multiple": multiple,
+        "value_name": value_names,
+        "possible_values": possible_values,
+        "default_values": default_values,
+        "env": arg.get_env().map(|value| value.to_string_lossy().to_string())
+    })
+}
+
+fn exit_codes() -> Value {
+    json!({
+        "0": "success or quality checks passed",
+        "1": "quality, audit, validation, or drift check failed",
+        "2": "I/O, configuration, connection, parse, or usage error"
+    })
+}
+
+fn engine_subcommand_names(command: clap::Command) -> Vec<String> {
+    command
+        .get_subcommands()
+        .map(|subcommand| subcommand.get_name().to_string())
+        .filter(|name| name != "help" && name != "skill")
+        .collect()
+}
+
+pub fn render_markdown() -> String {
+    let mut out = String::new();
+    out.push_str("| verb | legacy shim | role | subcommands |\n");
+    out.push_str("|---|---|---|---|\n");
+    for engine in core_engines() {
+        let subcommands = engine_subcommand_names((engine.clap_command)()).join(", ");
+        out.push_str(&format!(
+            "| `{}` | `{}` | {} | {} |\n",
+            engine.verb, engine.legacy_name, engine.role, subcommands
+        ));
+    }
+    out.push_str("\nFirst-party packs: `keel pack canvas` (legacy shim `dapkeel`).\n");
+    out
+}

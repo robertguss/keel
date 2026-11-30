@@ -1806,6 +1806,39 @@ dependencies = [
 ]
 
 [[package]]
+name = "keel"
+version = "0.1.0"
+dependencies = [
+ "assert_cmd",
+ "auditkeel",
+ "clap",
+ "dapkeel",
+ "datakeel",
+ "driftkeel",
+ "evalkeel",
+ "feakeel",
+ "fetchkeel",
+ "keel-core",
+ "litekeel",
+ "loadkeel",
+ "mapkeel",
+ "maskkeel",
+ "pgkeel",
+ "predicates",
+ "runkeel",
+ "rusqlite",
+ "rust_xlsxwriter",
+ "scorekeel",
+ "serde",
+ "serde_json",
+ "sheetkeel",
+ "sqlkeel",
+ "statkeel",
+ "tempfile",
+ "textkeel",
+]
+
+[[package]]
 name = "keel-core"
 version = "0.1.0"
 dependencies = [

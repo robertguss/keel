@@ -9,6 +9,24 @@ repository = "https://github.com/robertguss/keel-stack"
 
 [workspace.dependencies]
 keel-core = { path = "crates/keel-core" }
+datakeel = { path = "crates/datakeel" }
+sqlkeel = { path = "crates/sqlkeel" }
+loadkeel = { path = "crates/loadkeel" }
+fetchkeel = { path = "crates/fetchkeel" }
+runkeel = { path = "crates/runkeel" }
+statkeel = { path = "crates/statkeel" }
+mapkeel = { path = "crates/mapkeel" }
+pgkeel = { path = "crates/pgkeel" }
+litekeel = { path = "crates/litekeel" }
+maskkeel = { path = "crates/maskkeel" }
+sheetkeel = { path = "crates/sheetkeel" }
+auditkeel = { path = "crates/auditkeel" }
+scorekeel = { path = "crates/scorekeel" }
+driftkeel = { path = "crates/driftkeel" }
+evalkeel = { path = "crates/evalkeel" }
+textkeel = { path = "crates/textkeel" }
+feakeel = { path = "crates/feakeel" }
+dapkeel = { path = "packs/keel-canvas" }
 arrow-array = "60.2"
 arrow-cast = "60.2"
 arrow-schema = "60.2"
