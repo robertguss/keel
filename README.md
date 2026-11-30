@@ -60,6 +60,9 @@ keel twin --around customers.id=42 --hops 2 --peers 5 --out repro.db --format ag
 keel fuzz queries/analysis.sql --receipt fuzz.keel.html --format agent
 keel report --out dossier.keel.html --audit queries/analysis.sql --fuzz queries/analysis.sql --format agent
 keel pr-gate --base main --fuzz-changed --verify-graph --github-comment pr.md --report pr.keel.html --format agent
+keel query --source c=customers.csv --source o=orders.parquet "SELECT c.name, SUM(o.amount) FROM c JOIN o ON c.id=o.customer_id GROUP BY 1" --format agent
+keel train churn.csv --target churned --drop id --out model.txt --receipt model.keel.html --format agent
+keel explore customers.csv --format agent
 keel graph verify --format agent
 keel pack info canvas --format agent
 ```

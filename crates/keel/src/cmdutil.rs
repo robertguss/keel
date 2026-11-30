@@ -144,6 +144,22 @@ fn option_takes_value(key: &str) -> bool {
             | "files"
             | "report"
             | "github-comment"
+            | "source"
+            | "file"
+            | "target"
+            | "objective"
+            | "drop"
+            | "id-col"
+            | "valid"
+            | "trees"
+            | "lr"
+            | "max-depth"
+            | "num-leaves"
+            | "min-child-samples"
+            | "l2-reg"
+            | "valid-split"
+            | "early-stopping"
+            | "cmd"
     )
 }
 

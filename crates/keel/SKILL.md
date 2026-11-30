@@ -26,6 +26,9 @@ Useful hub commands:
 - `keel fuzz <FILE.sql|--query SQL>` — adversarially fuzz SQL queries in an isolated sandbox for NULL collapse, 1:N join fanout, division by zero, empty tables, and case/whitespace drift.
 - `keel report --out <FILE.keel.html>` — generate a unified self-contained offline `.keel.html` project dossier combining graph, checks, audits, fuzz runs, and embedded receipts.
 - `keel pr-gate [--base main] [--fuzz-changed] [--verify-graph]` — run the single-command CI / PR quality gate with Markdown PR comments and `.keel.html` CI artifacts.
+- `keel query [SOURCE] <SQL> [--source alias=path]` — run universal read-only SQL across CSV, TSV, JSONL, Parquet, Excel/ODS, SQLite, and PostgreSQL, with `--out` export.
+- `keel train <DATA> --target <COL> --out <MODEL.txt>` — train a pure-Rust LightGBM v4 GBDT model (binary or regression) directly scorable by `keel score` with exact TreeSHAP.
+- `keel explore [SOURCE]` — interactively browse tables, schemas, column stats, and SQL in a TTY, or emit a structured snapshot in `--format agent`.
 
 Global agent workflow:
 

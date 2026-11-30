@@ -21,6 +21,9 @@ Use `--fields` to project JSON output and `--max-tokens` to bound large payloads
 | Adversarially fuzz SQL queries for NULL collapse, fanout inflation, div-by-zero, and drift | `keel fuzz` |
 | Generate a unified self-contained offline `.keel.html` quality and trust dossier | `keel report` |
 | Run the single-command CI and pull request quality gate with PR comments and receipts | `keel pr-gate` |
+| Run universal read-only SQL across CSV, JSONL, Parquet, Excel/ODS, SQLite, and PostgreSQL | `keel query` |
+| Train pure-Rust LightGBM v4 GBDT models (binary/regression) directly scorable by `keel score` | `keel train` |
+| Interactively explore datasets and databases or emit structured column/sample snapshots | `keel explore` |
 | Validate files or tables against ODCS/TOML contracts, infer contracts, split bad rows, diff contracts, or generate schemas | `keel data` (`infer`, `check`, `diff`, `codegen`, `lint`) |
 | Lint SQL offline for semantic bugs, schema grounding, migration lock safety, or column blast radius | `keel sql` (`check`, `lineage`, `rules`, `schema`) |
 | Bulk-load JSONL/CSV/Parquet into PostgreSQL with `COPY` and atomic upserts | `keel load` (`load`, `flatten`) |

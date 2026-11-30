@@ -24,7 +24,7 @@ fn render_human(path: &[String]) -> String {
             .collect::<Vec<_>>()
             .join(", ");
         return format!(
-            "keel hub commands: describe, skill, shims, doctor, init, graph, inspect, diff, check, twin, fuzz, report, pr-gate, pack\ncore verbs: {verbs}"
+            "keel hub commands: describe, skill, shims, doctor, init, graph, inspect, diff, check, twin, fuzz, report, pr-gate, query, train, explore, pack\ncore verbs: {verbs}"
         );
     }
     serde_json::to_string_pretty(&describe_json(path)).unwrap_or_else(|_| "{}".to_string())
@@ -91,6 +91,9 @@ fn root_json() -> Value {
             builtin_json("fuzz"),
             builtin_json("report"),
             builtin_json("pr-gate"),
+            builtin_json("query"),
+            builtin_json("train"),
+            builtin_json("explore"),
             pack_json()
         ],
         "core_engines": core,
@@ -275,6 +278,51 @@ fn builtin_json(name: &str) -> Value {
                 schema_arg("fuzz-changed", Some("fuzz-changed"), false, false, "BOOL", (vec![], vec![], None)),
                 schema_arg("report", Some("report"), false, false, "PATH", (vec![], vec![], None)),
                 schema_arg("github-comment", Some("github-comment"), false, false, "PATH", (vec![], vec![], None)),
+                schema_arg("format", Some("format"), false, false, "FORMAT", (vec!["auto","human","agent","json","md"], vec!["auto"], None))
+            ],
+            "subcommands":[],
+            "exit_codes":exit_codes()
+        }),
+        "query" => json!({
+            "name":"query",
+            "about":"Run universal read-only SQL across CSV, TSV, JSONL, Parquet, Excel/ODS, SQLite, and PostgreSQL",
+            "args":[
+                schema_arg("source", Some("source"), false, true, "ALIAS=PATH", (vec![], vec![], None)),
+                schema_arg("file", Some("file"), false, false, "PATH", (vec![], vec![], None)),
+                schema_arg("db", Some("db"), false, false, "DB_URL", (vec![], vec![], Some("DATABASE_URL"))),
+                schema_arg("out", Some("out"), false, false, "PATH", (vec![], vec![], None)),
+                schema_arg("limit", Some("limit"), false, false, "N", (vec![], vec![], None)),
+                schema_arg("format", Some("format"), false, false, "FORMAT", (vec!["auto","human","agent","json","md"], vec!["auto"], None))
+            ],
+            "subcommands":[],
+            "exit_codes":exit_codes()
+        }),
+        "train" => json!({
+            "name":"train",
+            "about":"Train pure-Rust LightGBM v4 GBDT models (binary or regression) directly scorable by keel score",
+            "args":[
+                schema_arg("input", None, true, false, "DATA", (vec![], vec![], None)),
+                schema_arg("target", Some("target"), true, false, "COL", (vec![], vec![], None)),
+                schema_arg("out", Some("out"), false, false, "PATH", (vec![], vec!["model.txt"], None)),
+                schema_arg("objective", Some("objective"), false, false, "OBJ", (vec!["binary","regression"], vec!["binary"], None)),
+                schema_arg("trees", Some("trees"), false, false, "N", (vec![], vec!["50"], None)),
+                schema_arg("lr", Some("lr"), false, false, "FLOAT", (vec![], vec!["0.1"], None)),
+                schema_arg("max-depth", Some("max-depth"), false, false, "N", (vec![], vec!["4"], None)),
+                schema_arg("valid-split", Some("valid-split"), false, false, "FLOAT", (vec![], vec!["0.2"], None)),
+                schema_arg("receipt", Some("receipt"), false, false, "PATH", (vec![], vec![], None)),
+                schema_arg("format", Some("format"), false, false, "FORMAT", (vec!["auto","human","agent","json","md"], vec!["auto"], None))
+            ],
+            "subcommands":[],
+            "exit_codes":exit_codes()
+        }),
+        "explore" => json!({
+            "name":"explore",
+            "about":"Interactively explore datasets and databases or emit structured agent snapshots",
+            "args":[
+                schema_arg("source", Some("source"), false, true, "ALIAS=PATH", (vec![], vec![], None)),
+                schema_arg("db", Some("db"), false, false, "DB_URL", (vec![], vec![], Some("DATABASE_URL"))),
+                schema_arg("limit", Some("limit"), false, false, "N", (vec![], vec!["10"], None)),
+                schema_arg("cmd", Some("cmd"), false, false, "CMDS", (vec![], vec![], None)),
                 schema_arg("format", Some("format"), false, false, "FORMAT", (vec!["auto","human","agent","json","md"], vec!["auto"], None))
             ],
             "subcommands":[],

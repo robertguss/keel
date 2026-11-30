@@ -1822,7 +1822,9 @@ dependencies = [
  "keel-core",
  "keel-fuzz",
  "keel-graph",
+ "keel-query",
  "keel-report",
+ "keel-train",
  "keel-twin",
  "litekeel",
  "loadkeel",
@@ -1894,11 +1896,47 @@ dependencies = [
 ]
 
 [[package]]
+name = "keel-query"
+version = "0.1.0"
+dependencies = [
+ "arrow-array",
+ "arrow-schema",
+ "csv",
+ "indexmap",
+ "keel-twin",
+ "parquet",
+ "rusqlite",
+ "rust_xlsxwriter",
+ "serde",
+ "serde_json",
+ "sheetkeel",
+ "sqlparser",
+ "tempfile",
+ "thiserror",
+]
+
+[[package]]
 name = "keel-report"
 version = "0.1.0"
 dependencies = [
  "serde",
  "serde_json",
+]
+
+[[package]]
+name = "keel-train"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "csv",
+ "indexmap",
+ "parquet",
+ "scorekeel",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "tempfile",
+ "thiserror",
 ]
 
 [[package]]

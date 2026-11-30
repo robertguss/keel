@@ -18,7 +18,9 @@ toml = { workspace = true }
 keel-core = { workspace = true }
 keel-fuzz = { workspace = true }
 keel-graph = { workspace = true }
+keel-query = { workspace = true }
 keel-report = { workspace = true }
+keel-train = { workspace = true }
 keel-twin = { workspace = true }
 datakeel = { workspace = true }
 sqlkeel = { workspace = true }
