@@ -1,0 +1,83 @@
+[workspace]
+resolver = "3"
+members = ["crates/*", "packs/*"]
+
+[workspace.package]
+edition = "2024"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/robertguss/keel-stack"
+
+[workspace.dependencies]
+keel-core = { path = "crates/keel-core" }
+keel-fuzz = { path = "crates/keel-fuzz" }
+keel-graph = { path = "crates/keel-graph" }
+keel-query = { path = "crates/keel-query" }
+keel-report = { path = "crates/keel-report" }
+keel-train = { path = "crates/keel-train" }
+keel-twin = { path = "crates/keel-twin" }
+datakeel = { path = "crates/datakeel" }
+sqlkeel = { path = "crates/sqlkeel" }
+loadkeel = { path = "crates/loadkeel" }
+fetchkeel = { path = "crates/fetchkeel" }
+runkeel = { path = "crates/runkeel" }
+statkeel = { path = "crates/statkeel" }
+mapkeel = { path = "crates/mapkeel" }
+pgkeel = { path = "crates/pgkeel" }
+litekeel = { path = "crates/litekeel" }
+maskkeel = { path = "crates/maskkeel" }
+sheetkeel = { path = "crates/sheetkeel" }
+auditkeel = { path = "crates/auditkeel" }
+scorekeel = { path = "crates/scorekeel" }
+driftkeel = { path = "crates/driftkeel" }
+evalkeel = { path = "crates/evalkeel" }
+textkeel = { path = "crates/textkeel" }
+feakeel = { path = "crates/feakeel" }
+dapkeel = { path = "packs/keel-canvas" }
+arrow-array = "60.2"
+arrow-cast = "60.2"
+arrow-schema = "60.2"
+assert_cmd = "2.2"
+base64 = "0.22"
+calamine = { version = "0.38", features = ["dates"] }
+chrono = { version = "0.4", features = ["serde"] }
+clap = { version = "4.6", features = ["derive"] }
+csv = "1.4"
+flate2 = { version = "1.1", default-features = false, features = ["rust_backend"] }
+futures-util = "0.3"
+hmac = "0.12"
+ignore = "0.4"
+indexmap = { version = "2.14", features = ["serde"] }
+mysql = { version = "28", default-features = false, features = ["minimal-rust", "native-tls"] }
+native-tls = "0.2"
+owo-colors = { version = "4.4", features = ["supports-colors"] }
+parquet = { version = "60.2", default-features = false, features = ["snap", "flate2-rust_backend", "zstd"] }
+postgres = { version = "0.19", features = ["with-chrono-0_4", "with-serde_json-1"] }
+postgres-native-tls = "0.5"
+predicates = "3.1"
+rayon = "1.12"
+regex = "1.13"
+reqwest = { version = "0.13", default-features = false, features = ["rustls", "json", "gzip", "brotli", "deflate"] }
+rusqlite = { version = "0.37", features = ["bundled"] }
+rust_xlsxwriter = "0.103"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+serde_yaml_ng = "0.10"
+sha2 = "0.10"
+sqlparser = "0.64"
+tempfile = "3.27"
+thiserror = "2.0"
+tokio = { version = "1.54", features = ["rt-multi-thread", "macros", "time"] }
+toml = "1.2"
+url = "2.5"
+uuid = { version = "1", features = ["v4"] }
+wiremock = "0.6"
+
+[workspace.lints.rust]
+unsafe_code = "deny"
+unsafe_op_in_unsafe_fn = "deny"
+
+[workspace.lints.clippy]
+await_holding_lock = "deny"
+let_underscore_future = "deny"
+or_fun_call = "deny"
+undocumented_unsafe_blocks = "deny"

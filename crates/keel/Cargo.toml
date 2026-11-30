@@ -1,0 +1,64 @@
+[package]
+name = "keel"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[features]
+default = ["pack-canvas"]
+pack-canvas = ["dep:dapkeel"]
+
+[dependencies]
+chrono = { workspace = true }
+clap = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+toml = { workspace = true }
+keel-core = { workspace = true }
+keel-fuzz = { workspace = true }
+keel-graph = { workspace = true }
+keel-query = { workspace = true }
+keel-report = { workspace = true }
+keel-train = { workspace = true }
+keel-twin = { workspace = true }
+datakeel = { workspace = true }
+sqlkeel = { workspace = true }
+loadkeel = { workspace = true }
+fetchkeel = { workspace = true }
+runkeel = { workspace = true }
+statkeel = { workspace = true }
+mapkeel = { workspace = true }
+pgkeel = { workspace = true }
+litekeel = { workspace = true }
+maskkeel = { workspace = true }
+sheetkeel = { workspace = true }
+auditkeel = { workspace = true }
+scorekeel = { workspace = true }
+driftkeel = { workspace = true }
+evalkeel = { workspace = true }
+textkeel = { workspace = true }
+feakeel = { workspace = true }
+dapkeel = { workspace = true, optional = true }
+
+[dev-dependencies]
+assert_cmd = { workspace = true }
+predicates = { workspace = true }
+serde_json = { workspace = true }
+tempfile = { workspace = true }
+rusqlite = { workspace = true }
+rust_xlsxwriter = { workspace = true }
+
+[lints.rust]
+unsafe_code = "deny"
+unsafe_op_in_unsafe_fn = "deny"
+
+[lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+allow_attributes = "deny"
+allow_attributes_without_reason = "deny"
+await_holding_lock = "deny"
+let_underscore_future = "deny"
+or_fun_call = "deny"

@@ -1,0 +1,35 @@
+[package]
+name = "fetchkeel"
+version = "0.1.0"
+edition.workspace = true
+rust-version = "1.88"
+description = "Blazing-fast, agent-first (DX + AX) Rust declarative REST API extractor with Link/cursor/page pagination, rate-limit backoff, and incremental watermarks."
+license.workspace = true
+repository.workspace = true
+homepage = "https://github.com/robertguss/fetchkeel"
+keywords = ["etl", "rest-api", "pagination", "jsonl", "cli"]
+categories = ["command-line-utilities", "development-tools", "web-programming"]
+
+[dependencies]
+keel-core = { workspace = true }
+chrono = { workspace = true }
+clap = { workspace = true, features = ["env"] }
+indexmap = { workspace = true }
+owo-colors = { workspace = true }
+reqwest = { workspace = true, features = ["query"] }
+serde = { workspace = true }
+serde_json = { workspace = true }
+serde_yaml_ng = { workspace = true }
+thiserror = { workspace = true }
+tokio = { workspace = true }
+toml = { workspace = true }
+url = { workspace = true }
+
+[dev-dependencies]
+assert_cmd = { workspace = true }
+predicates = { workspace = true }
+tempfile = { workspace = true }
+wiremock = { workspace = true }
+
+[lints]
+workspace = true

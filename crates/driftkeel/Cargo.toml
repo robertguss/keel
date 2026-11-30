@@ -1,0 +1,34 @@
+[package]
+name = "driftkeel"
+version = "0.1.0"
+edition.workspace = true
+rust-version = "1.88"
+description = "Zero-Python Rust ML feature, prediction, and concept drift monitor (PSI, KS, Jensen-Shannon, missingness spikes, calibration ECE & offline HTML drift receipts) with DX + AX."
+license.workspace = true
+repository.workspace = true
+homepage = "https://github.com/robertguss/driftkeel"
+keywords = ["ml", "drift", "monitoring", "psi", "cli"]
+categories = ["command-line-utilities", "science", "development-tools"]
+
+[dependencies]
+keel-core = { workspace = true }
+arrow-array = { workspace = true }
+arrow-cast = { workspace = true }
+arrow-schema = { workspace = true }
+chrono = { workspace = true }
+clap = { workspace = true, features = ["env"] }
+csv = { workspace = true }
+indexmap = { workspace = true }
+owo-colors = { workspace = true }
+parquet = { workspace = true, features = ["arrow"] }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+
+[dev-dependencies]
+assert_cmd = { workspace = true }
+predicates = { workspace = true }
+tempfile = { workspace = true }
+
+[lints]
+workspace = true
