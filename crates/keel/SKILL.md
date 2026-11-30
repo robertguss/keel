@@ -15,12 +15,22 @@ Useful hub commands:
 - `keel describe <verb> --format agent` — discover exact subcommands, flags, defaults, and env vars on demand.
 - `keel doctor --format agent` — inspect binary, packs, engines, and shims.
 - `keel shims install` — install legacy multi-call binary names.
-- `keel pack list` and `keel pack canvas ...` — use first-party packs.
+- `keel pack list`, `keel pack info <name>`, and `keel pack canvas ...` — use first-party packs.
+- `keel init <DB_URL>` — initialize `.keel/keel.toml`, `.keel/graph.json`, and `.keel/mask.toml` for a project.
+- `keel graph show|refresh|verify` — inspect or maintain the deterministic project graph.
+- `keel inspect [TARGET]` — polymorphically inspect the project graph, SQL, databases, spreadsheets, contracts, models, receipts, and datasets.
+- `keel diff <A> <B>` — polymorphically diff queries, schemas, spreadsheets, contracts, drift baselines, and datasets.
+- `keel check [PATH]` — run the fast offline project gate over contracts, SQL, feature specs, and pipelines.
+- `keel audit <FILE.sql|--query SQL>` — audit SQLite or PostgreSQL SQL with automatic `.keel` database, rules, and graph hydration.
 
 Global agent workflow:
 
 ```bash
-keel --format agent describe
+keel init sqlite:///app.db --format agent
+keel inspect --format agent
+keel check --format agent
+keel audit queries/analysis.sql --format agent
+keel diff queries/v1.sql queries/v2.sql --format agent
 keel --format agent --fields name,version describe
 keel --format agent --max-tokens 200 map sqlite:///app.db
 ```

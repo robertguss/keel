@@ -1,11 +1,20 @@
+mod audit_cmd;
 mod builtin;
+mod check_cmd;
+mod cmdutil;
 mod describe;
+mod diff_cmd;
 mod graph_cmd;
+mod inspect_cmd;
 mod registry;
 
+use audit_cmd::audit_command;
 use builtin::{doctor_command, extract_format, pack_command, shims_command, skill_command};
+use check_cmd::check_command;
 use describe::render_describe;
+use diff_cmd::diff_command;
 use graph_cmd::{graph_command, init_command};
+use inspect_cmd::inspect_command;
 use keel_core::cli::OutputFormat;
 use registry::{core_engines, find_dispatch_engine, find_legacy};
 use std::ffi::OsString;
@@ -90,6 +99,10 @@ where
         "doctor" => return builtin_with_format(&builtin_args, doctor_command),
         "init" => return builtin_with_format(&builtin_args, init_command),
         "graph" => return builtin_with_format(&builtin_args, graph_command),
+        "inspect" => return builtin_with_format(&builtin_args, inspect_command),
+        "diff" => return builtin_with_format(&builtin_args, diff_command),
+        "check" => return builtin_with_format(&builtin_args, check_command),
+        "audit" => return builtin_with_format(&builtin_args, audit_command),
         "pack" => return builtin_with_format(&builtin_args, pack_command),
         _ => {}
     }
@@ -98,7 +111,61 @@ where
         eprintln!("unknown keel command or engine '{verb}'; run `keel --help`");
         return keel_core::envelope::EXIT_ERROR;
     };
+    let command_args = hydrate_mask_config_args(&engine, command_args);
     dispatch_engine(&engine, command_args, globals.format.as_deref())
+}
+
+fn hydrate_mask_config_args(
+    engine: &registry::EngineSpec,
+    command_args: Vec<OsString>,
+) -> Vec<OsString> {
+    if engine.verb != "mask" {
+        return command_args;
+    }
+    let mut skip_value = false;
+    let has_mask_subcommand = command_args
+        .iter()
+        .filter_map(|arg| {
+            let text = arg.to_string_lossy();
+            if skip_value {
+                skip_value = false;
+                return None;
+            }
+            if matches!(text.as_ref(), "--format" | "--fields" | "--max-tokens") {
+                skip_value = true;
+                return None;
+            }
+            if text.starts_with("--format=")
+                || text.starts_with("--fields=")
+                || text.starts_with("--max-tokens=")
+            {
+                return None;
+            }
+            (!text.starts_with('-')).then_some(text)
+        })
+        .next()
+        .is_some_and(|arg| arg == "mask");
+    if !has_mask_subcommand {
+        return command_args;
+    }
+    let has_config = command_args.iter().any(|arg| {
+        let text = arg.to_string_lossy();
+        text == "-c" || text == "--config" || text.starts_with("--config=")
+    });
+    if has_config {
+        return command_args;
+    }
+    let Ok(cwd) = std::env::current_dir() else {
+        return command_args;
+    };
+    let context = keel_graph::ProjectContext::discover(&cwd).ok().flatten();
+    let Some(mask_path) = context.and_then(|context| context.mask_config_file()) else {
+        return command_args;
+    };
+    let mut hydrated = command_args;
+    hydrated.push(OsString::from("--config"));
+    hydrated.push(OsString::from(mask_path.display().to_string()));
+    hydrated
 }
 
 fn describe_command(args: &[OsString]) -> i32 {
@@ -326,7 +393,7 @@ fn print_help() {
         .collect::<Vec<_>>()
         .join("\n");
     println!(
-        "keel {}\nUnified Keel data-stack CLI\n\nUsage:\n  keel <verb> [args...]\n  keel <hub-command> [args...]\n\nHub commands:\n  describe  Inspect the live CLI schema tree\n  skill     Print or install the compact agent router skill\n  shims     Install, inspect, or remove legacy binary symlinks\n  doctor    Report installation health\n  init      Initialize a .keel project graph\n  graph     Show, refresh, or verify the project graph\n  pack      List, inspect, or dispatch first-party packs\n\nCore engines:\n{verbs}\n\nGlobal projection:\n  --format <auto|human|agent|json|md>\n  --fields <csv>\n  --max-tokens <n>\n  --no-color\n\nLegacy engine names and multi-call argv[0] shims are also supported.",
+        "keel {}\nUnified Keel data-stack CLI\n\nUsage:\n  keel <verb> [args...]\n  keel <hub-command> [args...]\n\nHub commands:\n  describe  Inspect the live CLI schema tree\n  skill     Print or install the compact agent router skill\n  shims     Install, inspect, or remove legacy binary symlinks\n  doctor    Report installation health\n  init      Initialize a .keel project graph\n  graph     Show, refresh, or verify the project graph\n  inspect   Polymorphically inspect targets or the project graph\n  diff      Polymorphically diff queries, schemas, files, and datasets\n  check     Run the fast offline project quality gate\n  pack      List, inspect, or dispatch first-party packs\n\nCore engines:\n{verbs}\n\nGlobal projection:\n  --format <auto|human|agent|json|md>\n  --fields <csv>\n  --max-tokens <n>\n  --no-color\n\nLegacy engine names and multi-call argv[0] shims are also supported.",
         env!("CARGO_PKG_VERSION")
     );
 }

@@ -22,6 +22,32 @@ pub struct ProjectContext {
 }
 
 impl ProjectContext {
+    pub fn db_url(&self) -> Option<&str> {
+        self.config
+            .as_ref()
+            .map(|config| config.database.url.as_str())
+    }
+
+    pub fn rules_file(&self) -> Option<PathBuf> {
+        let embedded = self.root.join(".keel").join("rules.toml");
+        if embedded.is_file() {
+            return Some(embedded);
+        }
+        self.graph.as_ref().and_then(|graph| {
+            graph
+                .artifacts
+                .rules
+                .iter()
+                .map(|rule| self.root.join(rule))
+                .find(|path| path.is_file())
+        })
+    }
+
+    pub fn mask_config_file(&self) -> Option<PathBuf> {
+        let path = self.root.join(".keel").join("mask.toml");
+        path.is_file().then_some(path)
+    }
+
     pub fn discover(cwd: &Path) -> Result<Option<Self>, GraphError> {
         let Some(root) = find_project_root(cwd) else {
             return Ok(None);
@@ -233,6 +259,11 @@ fn inspect_query(
     aliases: &mut HashMap<String, String>,
     comparisons: &mut Vec<(ColumnRef, ColumnRef)>,
 ) {
+    if let Some(with) = &query.with {
+        for cte in &with.cte_tables {
+            inspect_query(&cte.query, aliases, comparisons);
+        }
+    }
     inspect_set_expr(&query.body, aliases, comparisons);
 }
 
@@ -316,6 +347,10 @@ fn collect_table_alias(relation: &TableFactor, aliases: &mut HashMap<String, Str
 }
 
 fn collect_comparisons(expr: &Expr, comparisons: &mut Vec<(ColumnRef, ColumnRef)>) {
+    if let Expr::Nested(inner) = expr {
+        collect_comparisons(inner, comparisons);
+        return;
+    }
     if let Expr::BinaryOp { left, op, right } = expr {
         if *op == BinaryOperator::Eq
             && let Some(left_column) = direct_column_ref(left)

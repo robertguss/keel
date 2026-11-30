@@ -45,6 +45,22 @@ keel --format agent --max-tokens 200 map sqlite:///app.db
 
 The first-party Canvas Data 2 pack is available as `keel pack canvas` (legacy shim `dapkeel`) when the default `pack-canvas` feature is enabled.
 
+### Project graph workflow
+
+Initialize a project once, then use polymorphic commands without repeating database, rules, schema, key, or masking configuration:
+
+```bash
+keel init sqlite:///app.db --format agent
+keel inspect --format agent
+keel check --format agent
+keel audit queries/analysis.sql --format agent
+keel diff queries/v1.sql queries/v2.sql --format agent
+keel graph verify --format agent
+keel pack info canvas --format agent
+```
+
+`keel init` writes `.keel/keel.toml`, `.keel/graph.json`, and `.keel/mask.toml`. Subsequent `keel inspect`, `keel check`, `keel diff`, `keel audit`, and `keel mask` invocations hydrate that project context automatically.
+
 ## Architecture Overview
 
 ```mermaid

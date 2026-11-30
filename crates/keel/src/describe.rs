@@ -24,7 +24,7 @@ fn render_human(path: &[String]) -> String {
             .collect::<Vec<_>>()
             .join(", ");
         return format!(
-            "keel hub commands: describe, skill, shims, doctor, init, graph, pack\ncore verbs: {verbs}"
+            "keel hub commands: describe, skill, shims, doctor, init, graph, inspect, diff, check, pack\ncore verbs: {verbs}"
         );
     }
     serde_json::to_string_pretty(&describe_json(path)).unwrap_or_else(|_| "{}".to_string())
@@ -84,6 +84,9 @@ fn root_json() -> Value {
             builtin_json("doctor"),
             builtin_json("init"),
             builtin_json("graph"),
+            builtin_json("inspect"),
+            builtin_json("diff"),
+            builtin_json("check"),
             pack_json()
         ],
         "core_engines": core,
@@ -177,6 +180,27 @@ fn builtin_json(name: &str) -> Value {
                 {"name":"refresh","args":[],"subcommands":[],"exit_codes":exit_codes()},
                 {"name":"verify","args":[],"subcommands":[],"exit_codes":exit_codes()}
             ],
+            "exit_codes":exit_codes()
+        }),
+        "inspect" => json!({
+            "name":"inspect",
+            "about":"Polymorphically inspect project graphs, databases, SQL, spreadsheets, contracts, models, and datasets",
+            "args":[schema_arg("target", None, false, false, "TARGET", (vec![], vec![], None))],
+            "subcommands":[],
+            "exit_codes":exit_codes()
+        }),
+        "diff" => json!({
+            "name":"diff",
+            "about":"Polymorphically diff SQL queries, schemas, spreadsheets, contracts, drift baselines, and datasets",
+            "args":[schema_arg("baseline", None, false, false, "A", (vec![], vec![], None)),schema_arg("candidate", None, false, false, "B", (vec![], vec![], None))],
+            "subcommands":[],
+            "exit_codes":exit_codes()
+        }),
+        "check" => json!({
+            "name":"check",
+            "about":"Run the fast offline project gate across contracts, SQL, feature specs, and pipelines",
+            "args":[schema_arg("path", None, false, false, "PATH", (vec![], vec![], None)),schema_arg("strict", Some("strict"), false, false, "BOOL", (vec![], vec![], None))],
+            "subcommands":[],
             "exit_codes":exit_codes()
         }),
         _ => json!({"name":name,"error":"unknown command","exit_codes":exit_codes()}),

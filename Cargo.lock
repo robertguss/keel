@@ -1837,6 +1837,7 @@ dependencies = [
  "statkeel",
  "tempfile",
  "textkeel",
+ "toml",
 ]
 
 [[package]]

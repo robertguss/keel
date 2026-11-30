@@ -156,8 +156,7 @@ pub fn pack_command(args: &[OsString], format: OutputFormat) -> i32 {
             "convention": "keel pack canvas <subcommand> [args...]"
         });
         let human = format!(
-            "pack canvas (dapkeel) | enabled={} | subcommands: {}
-",
+            "pack canvas (dapkeel) | enabled={} | subcommands: {}\n",
             enabled,
             payload["subcommands"]
                 .as_array()

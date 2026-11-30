@@ -176,6 +176,14 @@ fn build_hydrate_and_verify_sqlite_project_graph() {
         "SELECT * FROM orders o JOIN customers c ON LTRIM(o.customer_id, '0') = LTRIM(c.customer_id, '0')",
     );
     assert!(normalized_warnings.is_empty());
+    let parenthesized_warnings = graph.check_sql_normalization_hints(
+        "SELECT * FROM orders o JOIN customers c ON (o.customer_id = c.customer_id)",
+    );
+    assert_eq!(parenthesized_warnings.len(), 1);
+    let cte_warnings = graph.check_sql_normalization_hints(
+        "WITH joined AS (SELECT o.order_id FROM orders o JOIN customers c ON (o.customer_id = c.customer_id)) SELECT order_id FROM joined",
+    );
+    assert_eq!(cte_warnings.len(), 1);
 
     let conn = Connection::open(&db).expect("reopen sqlite");
     conn.execute_batch(

@@ -346,7 +346,7 @@ fn edge_keys(graph: &DataGraph) -> BTreeSet<String> {
         .collect()
 }
 
-fn discover_artifacts(project_root: &Path) -> GraphArtifacts {
+pub fn discover_artifacts(project_root: &Path) -> GraphArtifacts {
     let mut artifacts = GraphArtifacts::default();
     for entry in WalkBuilder::new(project_root)
         .hidden(false)
