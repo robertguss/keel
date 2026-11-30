@@ -17,6 +17,7 @@ Use `--fields` to project JSON output and `--max-tokens` to bound large payloads
 | Initialize or inspect a project graph and hydrate `.keel` context automatically | `keel init`, `keel graph`, `keel inspect` |
 | Run the fast offline project quality gate | `keel check` |
 | Polymorphically diff SQL queries, schemas, contracts, spreadsheets, drift baselines, and datasets | `keel diff` |
+| Create or verify zero-PII production twins and `--around` N-hop bug-repro databases | `keel twin` (`create`, `verify`) |
 | Validate files or tables against ODCS/TOML contracts, infer contracts, split bad rows, diff contracts, or generate schemas | `keel data` (`infer`, `check`, `diff`, `codegen`, `lint`) |
 | Lint SQL offline for semantic bugs, schema grounding, migration lock safety, or column blast radius | `keel sql` (`check`, `lineage`, `rules`, `schema`) |
 | Bulk-load JSONL/CSV/Parquet into PostgreSQL with `COPY` and atomic upserts | `keel load` (`load`, `flatten`) |

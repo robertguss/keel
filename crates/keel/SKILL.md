@@ -22,6 +22,7 @@ Useful hub commands:
 - `keel diff <A> <B>` — polymorphically diff queries, schemas, spreadsheets, contracts, drift baselines, and datasets.
 - `keel check [PATH]` — run the fast offline project gate over contracts, SQL, feature specs, and pipelines.
 - `keel audit <FILE.sql|--query SQL>` — audit SQLite or PostgreSQL SQL with automatic `.keel` database, rules, and graph hydration.
+- `keel twin [SOURCE] --out <TWIN.db>` — create zero-PII, edge-case-preserving production twins or surgical `--around <table>.<col>=<val>` N-hop bug-repro databases with zero-leak verification and `.keel.html` receipts.
 
 Global agent workflow:
 

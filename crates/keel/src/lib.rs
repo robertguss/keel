@@ -7,6 +7,7 @@ mod diff_cmd;
 mod graph_cmd;
 mod inspect_cmd;
 mod registry;
+mod twin_cmd;
 
 use audit_cmd::audit_command;
 use builtin::{doctor_command, extract_format, pack_command, shims_command, skill_command};
@@ -20,6 +21,7 @@ use registry::{core_engines, find_dispatch_engine, find_legacy};
 use std::ffi::OsString;
 use std::io::Write;
 use std::path::Path;
+use twin_cmd::twin_command;
 
 struct LeadingGlobals {
     format: Option<String>,
@@ -103,6 +105,7 @@ where
         "diff" => return builtin_with_format(&builtin_args, diff_command),
         "check" => return builtin_with_format(&builtin_args, check_command),
         "audit" => return builtin_with_format(&builtin_args, audit_command),
+        "twin" => return builtin_with_format(&builtin_args, twin_command),
         "pack" => return builtin_with_format(&builtin_args, pack_command),
         _ => {}
     }
@@ -393,7 +396,7 @@ fn print_help() {
         .collect::<Vec<_>>()
         .join("\n");
     println!(
-        "keel {}\nUnified Keel data-stack CLI\n\nUsage:\n  keel <verb> [args...]\n  keel <hub-command> [args...]\n\nHub commands:\n  describe  Inspect the live CLI schema tree\n  skill     Print or install the compact agent router skill\n  shims     Install, inspect, or remove legacy binary symlinks\n  doctor    Report installation health\n  init      Initialize a .keel project graph\n  graph     Show, refresh, or verify the project graph\n  inspect   Polymorphically inspect targets or the project graph\n  diff      Polymorphically diff queries, schemas, files, and datasets\n  check     Run the fast offline project quality gate\n  pack      List, inspect, or dispatch first-party packs\n\nCore engines:\n{verbs}\n\nGlobal projection:\n  --format <auto|human|agent|json|md>\n  --fields <csv>\n  --max-tokens <n>\n  --no-color\n\nLegacy engine names and multi-call argv[0] shims are also supported.",
+        "keel {}\nUnified Keel data-stack CLI\n\nUsage:\n  keel <verb> [args...]\n  keel <hub-command> [args...]\n\nHub commands:\n  describe  Inspect the live CLI schema tree\n  skill     Print or install the compact agent router skill\n  shims     Install, inspect, or remove legacy binary symlinks\n  doctor    Report installation health\n  init      Initialize a .keel project graph\n  graph     Show, refresh, or verify the project graph\n  inspect   Polymorphically inspect targets or the project graph\n  diff      Polymorphically diff queries, schemas, files, and datasets\n  check     Run the fast offline project quality gate\n  twin      Create or verify zero-PII production twins and bug-repro DBs\n  pack      List, inspect, or dispatch first-party packs\n\nCore engines:\n{verbs}\n\nGlobal projection:\n  --format <auto|human|agent|json|md>\n  --fields <csv>\n  --max-tokens <n>\n  --no-color\n\nLegacy engine names and multi-call argv[0] shims are also supported.",
         env!("CARGO_PKG_VERSION")
     );
 }

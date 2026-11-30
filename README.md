@@ -55,11 +55,13 @@ keel inspect --format agent
 keel check --format agent
 keel audit queries/analysis.sql --format agent
 keel diff queries/v1.sql queries/v2.sql --format agent
+keel twin --out twin.db --rows 200 --receipt twin.keel.html --format agent
+keel twin --around customers.id=42 --hops 2 --peers 5 --out repro.db --format agent
 keel graph verify --format agent
 keel pack info canvas --format agent
 ```
 
-`keel init` writes `.keel/keel.toml`, `.keel/graph.json`, and `.keel/mask.toml`. Subsequent `keel inspect`, `keel check`, `keel diff`, `keel audit`, and `keel mask` invocations hydrate that project context automatically.
+`keel init` writes `.keel/keel.toml`, `.keel/graph.json`, and `.keel/mask.toml`. Subsequent `keel inspect`, `keel check`, `keel diff`, `keel audit`, `keel twin`, and `keel mask` invocations hydrate that project context automatically.
 
 ## Architecture Overview
 

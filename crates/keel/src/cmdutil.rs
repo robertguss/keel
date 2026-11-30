@@ -127,6 +127,14 @@ fn option_takes_value(key: &str) -> bool {
             | "missing-warn"
             | "missing-fail"
             | "ece-fail"
+            | "rows"
+            | "seed"
+            | "around"
+            | "hops"
+            | "peers"
+            | "lookup-threshold"
+            | "mask-config"
+            | "receipt"
     )
 }
 

@@ -24,7 +24,7 @@ fn render_human(path: &[String]) -> String {
             .collect::<Vec<_>>()
             .join(", ");
         return format!(
-            "keel hub commands: describe, skill, shims, doctor, init, graph, inspect, diff, check, pack\ncore verbs: {verbs}"
+            "keel hub commands: describe, skill, shims, doctor, init, graph, inspect, diff, check, twin, pack\ncore verbs: {verbs}"
         );
     }
     serde_json::to_string_pretty(&describe_json(path)).unwrap_or_else(|_| "{}".to_string())
@@ -87,6 +87,7 @@ fn root_json() -> Value {
             builtin_json("inspect"),
             builtin_json("diff"),
             builtin_json("check"),
+            builtin_json("twin"),
             pack_json()
         ],
         "core_engines": core,
@@ -201,6 +202,30 @@ fn builtin_json(name: &str) -> Value {
             "about":"Run the fast offline project gate across contracts, SQL, feature specs, and pipelines",
             "args":[schema_arg("path", None, false, false, "PATH", (vec![], vec![], None)),schema_arg("strict", Some("strict"), false, false, "BOOL", (vec![], vec![], None))],
             "subcommands":[],
+            "exit_codes":exit_codes()
+        }),
+        "twin" => json!({
+            "name":"twin",
+            "about":"Create or verify zero-PII, FK-intact production twin and --around bug-repro databases",
+            "args":[
+                schema_arg("source", None, false, false, "DB_URL", (vec![], vec![], None)),
+                schema_arg("out", Some("out"), false, false, "PATH", (vec![], vec![], None)),
+                schema_arg("db", Some("db"), false, false, "DB_URL", (vec![], vec![], Some("DATABASE_URL"))),
+                schema_arg("rows", Some("rows"), false, false, "N", (vec![], vec!["500"], None)),
+                schema_arg("sample", Some("sample"), false, false, "PCT", (vec![], vec![], None)),
+                schema_arg("seed", Some("seed"), false, false, "U64", (vec![], vec!["42"], None)),
+                schema_arg("around", Some("around"), false, true, "TABLE.COL=VAL", (vec![], vec![], None)),
+                schema_arg("hops", Some("hops"), false, false, "N", (vec![], vec!["2"], None)),
+                schema_arg("peers", Some("peers"), false, false, "M", (vec![], vec!["5"], None)),
+                schema_arg("mask-config", Some("mask-config"), false, false, "PATH", (vec![], vec![], None)),
+                schema_arg("salt", Some("salt"), false, false, "SECRET", (vec![], vec![], Some("MASKKEEL_SALT"))),
+                schema_arg("receipt", Some("receipt"), false, false, "PATH", (vec![], vec![], None)),
+                schema_arg("format", Some("format"), false, false, "FORMAT", (vec!["auto","human","agent","json","md"], vec!["auto"], None))
+            ],
+            "subcommands":[
+                {"name":"create","args":[],"subcommands":[],"exit_codes":exit_codes()},
+                {"name":"verify","args":[],"subcommands":[],"exit_codes":exit_codes()}
+            ],
             "exit_codes":exit_codes()
         }),
         _ => json!({"name":name,"error":"unknown command","exit_codes":exit_codes()}),
