@@ -1,42 +1,27 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-ALL_TOOLS=(
-  datakeel
-  sqlkeel
-  loadkeel
-  fetchkeel
-  runkeel
-  dapkeel
-  statkeel
-  mapkeel
-  pgkeel
-  litekeel
-  maskkeel
-  sheetkeel
-  auditkeel
-  scorekeel
-  driftkeel
-  evalkeel
-  textkeel
-  feakeel
-)
-
-METHOD="cargo"
-TOOLS_CSV=""
+REPO="${KEEL_REPO:-robertguss/keel-stack}"
+METHOD="release"
+BIN_DIR="${KEEL_BIN_DIR:-$HOME/.local/bin}"
+INSTALL_SHIMS=1
 DOCTOR_ONLY=0
+NO_DEFAULT_FEATURES=0
 
 usage() {
   cat <<'EOF'
 Usage: install.sh [OPTIONS]
 
-Install or verify the 18-tool Rust Keel Data Stack.
+Install or verify the unified `keel` data-stack binary (and optional legacy shims).
 
 Options:
-  --method cargo|wheel   Install via `cargo install --git` (default) or prebuilt GitHub Release wheels (`uv tool install`).
-  --tools t1,t2,...      Comma-separated subset of tools (defaults to all 18).
-  --doctor               Check installed Keel binaries and print versions without installing.
-  -h, --help             Show this help message.
+  --method release|cargo|local  Install prebuilt GitHub Release tarball (default),
+                                via `cargo install --git`, or from local checkout.
+  --bin-dir DIR                 Destination bin directory (default: ~/.local/bin).
+  --no-shims                    Do not install legacy multi-call symlinks (`datakeel`, etc.).
+  --no-default-features         Build without optional first-party packs (cargo/local methods).
+  --doctor                      Run `keel doctor` without installing.
+  -h, --help                    Show this help message.
 EOF
 }
 
@@ -44,21 +29,29 @@ while [[ $# -gt 0 ]]; do
   case "$1" in
     --method)
       if [[ $# -lt 2 || -z "$2" || "$2" == -* ]]; then
-        echo "error: --method requires a value ('cargo' or 'wheel')" >&2
+        echo "error: --method requires a value ('release', 'cargo', or 'local')" >&2
         usage >&2
         exit 2
       fi
       METHOD="$2"
       shift 2
       ;;
-    --tools)
+    --bin-dir)
       if [[ $# -lt 2 || -z "$2" || "$2" == -* ]]; then
-        echo "error: --tools requires a comma-separated list of Keel tools" >&2
+        echo "error: --bin-dir requires a directory path" >&2
         usage >&2
         exit 2
       fi
-      TOOLS_CSV="$2"
+      BIN_DIR="$2"
       shift 2
+      ;;
+    --no-shims)
+      INSTALL_SHIMS=0
+      shift
+      ;;
+    --no-default-features)
+      NO_DEFAULT_FEATURES=1
+      shift
       ;;
     --doctor)
       DOCTOR_ONLY=1
@@ -76,106 +69,90 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-SELECTED=()
-if [[ -n "$TOOLS_CSV" ]]; then
-  IFS=',' read -r -a SELECTED <<< "$TOOLS_CSV"
-else
-  SELECTED=("${ALL_TOOLS[@]}")
-fi
-
-if [[ "${#SELECTED[@]}" -eq 0 ]]; then
-  echo "error: no Keel tools selected" >&2
-  exit 2
-fi
-
-# Strictly validate every requested tool name against the allowlist before
-# executing any command, cargo install URL, or GitHub release lookup.
-for tool in "${SELECTED[@]}"; do
-  valid=0
-  for allowed in "${ALL_TOOLS[@]}"; do
-    if [[ "$tool" == "$allowed" ]]; then
-      valid=1
-      break
-    fi
-  done
-  if [[ "$valid" -ne 1 ]]; then
-    echo "error: unknown Keel tool '$tool'" >&2
-    exit 2
-  fi
-done
-
 if [[ "$DOCTOR_ONLY" -eq 1 ]]; then
-  missing=0
-  for tool in "${SELECTED[@]}"; do
-    if command -v "$tool" >/dev/null 2>&1; then
-      ver="$("$tool" --version 2>&1 || true)"
-      ver="${ver%%$'\n'*}"
-      printf "✓ %-12s %s (%s)\n" "$tool" "$ver" "$(command -v "$tool")"
-    else
-      printf "✖ %-12s NOT INSTALLED\n" "$tool"
-      missing=$((missing + 1))
-    fi
-  done
-  if [[ "$missing" -eq 0 ]]; then
-    exit 0
+  if command -v keel >/dev/null 2>&1; then
+    exec keel doctor --shims-dir "$BIN_DIR"
   fi
+  echo "error: keel not found on PATH" >&2
   exit 1
 fi
 
+install_release() {
+  command -v curl >/dev/null 2>&1 || { echo "error: curl is required for --method release" >&2; exit 2; }
+  command -v tar >/dev/null 2>&1 || { echo "error: tar is required for --method release" >&2; exit 2; }
+
+  local os arch target tmp_dir archive_url sums_url
+  os="$(uname -s)"
+  arch="$(uname -m)"
+  case "$os/$arch" in
+    Linux/x86_64)  target="x86_64-unknown-linux-gnu" ;;
+    Linux/aarch64) target="aarch64-unknown-linux-gnu" ;;
+    Darwin/arm64)  target="aarch64-apple-darwin" ;;
+    Darwin/x86_64) target="x86_64-apple-darwin" ;;
+    *)
+      echo "error: unsupported platform $os/$arch for --method release; try --method cargo" >&2
+      exit 2
+      ;;
+  esac
+
+  tmp_dir="$(mktemp -d)"
+  trap 'rm -rf -- "$tmp_dir"' RETURN
+
+  archive_url="https://github.com/${REPO}/releases/latest/download/keel-${target}.tar.gz"
+  sums_url="https://github.com/${REPO}/releases/latest/download/SHA256SUMS.txt"
+
+  echo "==> Downloading keel (${target}) from ${REPO}..."
+  curl -fsSL "$archive_url" -o "$tmp_dir/keel-${target}.tar.gz"
+  if curl -fsSL "$sums_url" -o "$tmp_dir/SHA256SUMS.txt" 2>/dev/null; then
+    echo "==> Verifying SHA-256 checksum..."
+    if command -v sha256sum >/dev/null 2>&1; then
+      (cd "$tmp_dir" && grep "keel-${target}.tar.gz" SHA256SUMS.txt | sha256sum -c -)
+    elif command -v shasum >/dev/null 2>&1; then
+      (cd "$tmp_dir" && grep "keel-${target}.tar.gz" SHA256SUMS.txt | shasum -a 256 -c -)
+    fi
+  fi
+
+  mkdir -p -- "$BIN_DIR"
+  tar -xzf "$tmp_dir/keel-${target}.tar.gz" -C "$tmp_dir"
+  install -m 0755 "$tmp_dir/keel" "$BIN_DIR/keel"
+}
+
+cargo_feature_flags=()
+if [[ "$NO_DEFAULT_FEATURES" -eq 1 ]]; then
+  cargo_feature_flags=(--no-default-features)
+fi
+
 case "$METHOD" in
+  release)
+    install_release
+    ;;
   cargo)
     command -v cargo >/dev/null 2>&1 || { echo "error: cargo not found on PATH" >&2; exit 2; }
-    for tool in "${SELECTED[@]}"; do
-      echo "==> Installing $tool via cargo..."
-      cargo install --git "https://github.com/robertguss/$tool" --locked
-    done
+    echo "==> Installing unified keel binary via cargo..."
+    cargo install --git "https://github.com/${REPO}" --locked "${cargo_feature_flags[@]}" keel
     ;;
-  wheel)
-    command -v uv >/dev/null 2>&1 || { echo "error: uv not found on PATH (install uv or use --method cargo)" >&2; exit 2; }
-    command -v gh >/dev/null 2>&1 || { echo "error: gh CLI not found on PATH (needed to resolve latest release assets)" >&2; exit 2; }
-
-    os="$(uname -s)"
-    arch="$(uname -m)"
-    case "$os/$arch" in
-      Linux/x86_64)   plat_label="linux-x86_64"; plat_re='manylinux.*_x86_64[.]whl$' ;;
-      Linux/aarch64)  plat_label="linux-aarch64"; plat_re='manylinux.*_aarch64[.]whl$' ;;
-      Darwin/arm64)   plat_label="macos-arm64"; plat_re='macosx_.*_(arm64|universal2)[.]whl$' ;;
-      Darwin/x86_64)  plat_label="macos-x86_64"; plat_re='macosx_.*_(x86_64|universal2)[.]whl$' ;;
-      *)
-        echo "error: unsupported platform $os/$arch for --method wheel; use --method cargo" >&2
-        exit 2
-        ;;
-    esac
-
-    for tool in "${SELECTED[@]}"; do
-      echo "==> Installing $tool ($plat_label wheel)..."
-      if ! url="$(gh release view -R "robertguss/$tool" --json assets --jq "first(.assets[] | select(.name | test(\"$plat_re\")) | .url) // empty")"; then
-        echo "error: failed to query latest GitHub Release for robertguss/$tool" >&2
-        exit 1
-      fi
-      if [[ -z "$url" ]]; then
-        echo "error: no $plat_label wheel found in latest release of robertguss/$tool" >&2
-        exit 1
-      fi
-      if [[ "$url" != https://github.com/robertguss/* ]]; then
-        echo "error: unexpected release asset URL for $tool: $url" >&2
-        exit 1
-      fi
-      uv tool install --force "$url"
-    done
+  local)
+    command -v cargo >/dev/null 2>&1 || { echo "error: cargo not found on PATH" >&2; exit 2; }
+    echo "==> Installing unified keel binary from local checkout..."
+    cargo install --path crates/keel --locked "${cargo_feature_flags[@]}"
     ;;
   *)
-    echo "error: invalid --method '$METHOD' (expected 'cargo' or 'wheel')" >&2
+    echo "error: invalid --method '$METHOD' (expected 'release', 'cargo', or 'local')" >&2
     exit 2
     ;;
 esac
 
-echo ""
-echo "Done! Installed Keel Data Stack binaries:"
-for tool in "${SELECTED[@]}"; do
-  if command -v "$tool" >/dev/null 2>&1; then
-    ver="$("$tool" --version 2>&1 || true)"
-    ver="${ver%%$'\n'*}"
-    printf "  ✓ %-12s %s\n" "$tool" "$ver"
-  fi
-done
+KEEL_BIN="$(command -v keel || true)"
+if [[ -z "$KEEL_BIN" && -x "$BIN_DIR/keel" ]]; then
+  KEEL_BIN="$BIN_DIR/keel"
+fi
+
+if [[ "$INSTALL_SHIMS" -eq 1 && -n "$KEEL_BIN" ]]; then
+  echo "==> Installing legacy multi-call shims into $BIN_DIR..."
+  "$KEEL_BIN" shims install --dir "$BIN_DIR"
+fi
+
+if [[ -n "$KEEL_BIN" ]]; then
+  echo ""
+  "$KEEL_BIN" doctor --shims-dir "$BIN_DIR"
+fi

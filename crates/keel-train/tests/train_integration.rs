@@ -101,4 +101,41 @@ fn trains_binary_and_regression_models_scored_by_scorekeel_with_exact_treeshap()
 
     let receipt_html = std::fs::read_to_string(&bin_receipt).unwrap();
     assert!(receipt_html.contains("<script type=\"application/keel-receipt+json\">"));
+
+    let jsonl_train = dir.path().join("train.jsonl");
+    let jsonl_valid = dir.path().join("valid.jsonl");
+    let mut train_lines = String::new();
+    let mut valid_lines = String::new();
+    for i in 0..80usize {
+        let x1 = (i % 20) as f64;
+        let x2 = if i % 3 == 0 { "high" } else { "low" };
+        let y = usize::from(x1 > 10.0 || x2 == "high");
+        let line = format!("{{\"x1\":{x1},\"x2\":\"{x2}\",\"y\":{y}}}\n");
+        if i < 60 {
+            train_lines.push_str(&line);
+        } else {
+            valid_lines.push_str(&line);
+        }
+    }
+    std::fs::write(&jsonl_train, train_lines).unwrap();
+    std::fs::write(&jsonl_valid, valid_lines).unwrap();
+    let jsonl_model = dir.path().join("jsonl_model.txt");
+    let mut jopts = TrainOptions::new(&jsonl_train, "y", &jsonl_model);
+    jopts.valid_input = Some(jsonl_valid);
+    jopts.early_stopping = Some(5);
+    jopts.num_trees = 25;
+    let jrep = train_model(&jopts).unwrap();
+    assert!(jrep.ok);
+    assert_eq!(jrep.metrics.valid_rows, 20);
+
+    let mut bad_opts = TrainOptions::new(&jsonl_train, "missing_col", &jsonl_model);
+    assert_eq!(train_model(&bad_opts).unwrap_err().code(), "E_CONFIG");
+    bad_opts.target = "y".to_string();
+    bad_opts.num_trees = 0;
+    assert_eq!(train_model(&bad_opts).unwrap_err().code(), "E_CONFIG");
+    assert_eq!(
+        TrainObjective::parse("regression"),
+        Some(TrainObjective::Regression)
+    );
+    assert_eq!(TrainObjective::parse("nope"), None);
 }

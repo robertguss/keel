@@ -24,7 +24,7 @@ fn render_human(path: &[String]) -> String {
             .collect::<Vec<_>>()
             .join(", ");
         return format!(
-            "keel hub commands: describe, skill, shims, doctor, init, graph, inspect, diff, check, twin, fuzz, report, pr-gate, query, train, explore, pack\ncore verbs: {verbs}"
+            "keel hub commands: describe, skill, shims, doctor, completions, init, graph, inspect, diff, check, twin, fuzz, report, pr-gate, query, train, explore, pack\ncore verbs: {verbs}"
         );
     }
     serde_json::to_string_pretty(&describe_json(path)).unwrap_or_else(|_| "{}".to_string())
@@ -82,6 +82,7 @@ fn root_json() -> Value {
             builtin_json("skill"),
             builtin_json("shims"),
             builtin_json("doctor"),
+            builtin_json("completions"),
             builtin_json("init"),
             builtin_json("graph"),
             builtin_json("inspect"),
@@ -157,6 +158,15 @@ fn builtin_json(name: &str) -> Value {
             "args":[
                 schema_arg("shims-dir", Some("shims-dir"), false, false, "DIR", (vec![], vec![], None)),
                 schema_arg("format", Some("format"), false, false, "FORMAT", (vec!["auto","human","agent","json","md"], vec!["auto"], None))
+            ],
+            "subcommands":[],
+            "exit_codes":exit_codes()
+        }),
+        "completions" => json!({
+            "name":"completions",
+            "about":"Generate shell completion scripts for bash, zsh, fish, or powershell",
+            "args":[
+                schema_arg("shell", None, true, false, "SHELL", (vec!["bash","zsh","fish","powershell"], vec![], None))
             ],
             "subcommands":[],
             "exit_codes":exit_codes()

@@ -32,6 +32,7 @@ keel doctor
 keel describe
 keel skill --install .agents/skills
 keel shims install
+keel completions zsh > _keel
 ```
 
 Agent-oriented discovery and bounded output:

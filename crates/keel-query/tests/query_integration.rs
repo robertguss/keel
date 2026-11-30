@@ -1,6 +1,9 @@
 use arrow_array::{Int64Array, RecordBatch, StringArray};
 use arrow_schema::{DataType, Field, Schema};
-use keel_query::{QueryError, QueryOptions, QuerySession, SourceBinding, export_result, run_query};
+use keel_query::{
+    QueryError, QueryOptions, QuerySession, SourceBinding, export_result, render_table_human,
+    render_table_md, run_query,
+};
 use parquet::arrow::ArrowWriter;
 use rusqlite::Connection;
 use rust_xlsxwriter::Workbook;
@@ -101,9 +104,54 @@ fn federates_csv_parquet_xlsx_and_sqlite_in_one_sql_query() {
     let csv_body = std::fs::read_to_string(&out_csv).unwrap();
     assert!(csv_body.contains("Alice,Enterprise,1200,10"));
 
+    let out_tsv = dir.path().join("out.tsv");
+    let out_jsonl = dir.path().join("out.jsonl");
+    let out_json = dir.path().join("out.json");
+    export_result(&res, &out_tsv).unwrap();
+    export_result(&res, &out_jsonl).unwrap();
+    export_result(&res, &out_json).unwrap();
+    assert!(
+        std::fs::read_to_string(&out_tsv)
+            .unwrap()
+            .contains("Alice\tEnterprise\t1200\t10")
+    );
+    assert!(
+        std::fs::read_to_string(&out_jsonl)
+            .unwrap()
+            .contains("\"Alice\"")
+    );
+    assert!(
+        std::fs::read_to_string(&out_json)
+            .unwrap()
+            .contains("\"Enterprise\"")
+    );
+    assert!(export_result(&res, &dir.path().join("out.xml")).is_err());
+
+    let human = render_table_human(&res);
+    let md = render_table_md(&res);
+    assert!(human.contains("Alice"));
+    assert!(md.contains("| name | plan_name | gross | discount_pct |"));
+
+    let jsonl_path = dir.path().join("events.jsonl");
+    std::fs::write(
+        &jsonl_path,
+        "{\"id\":1,\"score\":9.5,\"active\":true}\n{\"id\":2,\"score\":4.2,\"active\":false}\n",
+    )
+    .unwrap();
+    let mut single_opts = QueryOptions::new("SELECT id, score FROM data ORDER BY id");
+    single_opts.sources = vec![SourceBinding {
+        alias: None,
+        spec: jsonl_path.display().to_string(),
+    }];
+    single_opts.max_rows = Some(1);
+    let single_res = run_query(&single_opts).unwrap();
+    assert_eq!(single_res.row_count, 1);
+    assert!(single_res.truncated);
+
     let session = QuerySession::open(&opts.sources, 30).unwrap();
     let err = session.execute("DROP TABLE customers", None).unwrap_err();
     assert!(matches!(err, QueryError::Config { .. }));
+    assert_eq!(err.code(), "E_CONFIG");
 
     let snap = session.explore_snapshot(5).unwrap();
     assert!(snap.ok);

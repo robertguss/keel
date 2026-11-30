@@ -1,4 +1,8 @@
-use keel_graph::{BuildOptions, NormalizationTransform, build_graph, verify_graph};
+use keel_graph::{
+    BuildOptions, DataGraph, DatabaseSection, DiscoveryConfig, NormalizationTransform,
+    ProjectConfig, ProjectContext, ProjectMeta, ProjectPaths, build_graph, config_path, graph_path,
+    resolve_project_db, verify_graph,
+};
 use rusqlite::Connection;
 use sqlkeel::analyzer::CheckConfig;
 use sqlkeel::analyzer::analyze_sql_str;
@@ -212,4 +216,59 @@ fn build_hydrate_and_verify_sqlite_project_graph() {
             .iter()
             .any(|table| table.ends_with("invoices"))
     );
+}
+
+#[test]
+fn project_config_and_context_roundtrip_from_nested_directory() {
+    let dir = TempDir::new().expect("tempdir");
+    let root = dir.path();
+    let db_path = root.join("app.db");
+    let conn = Connection::open(&db_path).expect("open sqlite");
+    conn.execute_batch(
+        "CREATE TABLE customers (id INTEGER PRIMARY KEY, email TEXT NOT NULL);
+         INSERT INTO customers VALUES (1, 'a@example.test'), (2, 'b@example.test');",
+    )
+    .expect("seed db");
+    drop(conn);
+
+    let db_url = format!("sqlite://{}", db_path.display());
+    let cfg = ProjectConfig {
+        project: ProjectMeta {
+            name: "demo".to_string(),
+        },
+        database: DatabaseSection {
+            url: db_url.clone(),
+            include_schemas: Vec::new(),
+            exclude_schemas: Vec::new(),
+            include_views: false,
+            timeout_secs: 30,
+        },
+        discovery: DiscoveryConfig::default(),
+        paths: ProjectPaths::default(),
+    };
+    let cfg_file = config_path(root);
+    cfg.save(&cfg_file).expect("save config");
+
+    let graph = build_graph(&db_url, root, &BuildOptions::default()).expect("build graph");
+    let gfile = graph_path(root);
+    graph.save(&gfile).expect("save graph");
+    let reloaded = DataGraph::load(&gfile).expect("load graph");
+    assert_eq!(reloaded.source_fingerprint, graph.source_fingerprint);
+    assert_eq!(
+        reloaded.primary_key_for("customers"),
+        vec!["id".to_string()]
+    );
+
+    let nested = root.join("queries/analytics");
+    fs::create_dir_all(&nested).expect("nested dir");
+    fs::write(root.join(".keel/mask.toml"), reloaded.render_mask_toml()).expect("write mask");
+    fs::write(root.join(".keel/rules.toml"), "assertions = []\n").expect("write rules");
+
+    let ctx = ProjectContext::discover(&nested)
+        .expect("discover")
+        .expect("some context");
+    assert_eq!(ctx.db_url(), Some(db_url.as_str()));
+    assert!(ctx.mask_config_file().is_some());
+    assert!(ctx.rules_file().is_some());
+    assert_eq!(resolve_project_db(&nested), Some(db_url));
 }

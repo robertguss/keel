@@ -120,4 +120,37 @@ fn fuzz_catches_not_in_null_collapse_div_zero_fanout_and_case_drift() {
     );
     let html = std::fs::read_to_string(&receipt).unwrap();
     assert!(html.contains("<script type=\"application/keel-receipt+json\">"));
+
+    let mut empty_opts = FuzzOptions::new(
+        format!("sqlite://{}", db_path.display()),
+        "SELECT c.id, SUM(o.amount_cents) AS rev FROM customers c INNER JOIN orders o ON o.customer_id = c.id GROUP BY c.id",
+    );
+    empty_opts.mutations = vec![MutationKind::EmptyTable, MutationKind::AllNullColumn];
+    empty_opts.assertions = vec!["COUNT(*) > 0".to_string()];
+    let empty_report = fuzz_query(&empty_opts).unwrap();
+    assert!(!empty_report.ok);
+    assert!(
+        empty_report
+            .findings
+            .iter()
+            .any(|f| f.code == "FUZZ_EMPTY_JOIN_COLLAPSE")
+    );
+    assert!(
+        empty_report
+            .findings
+            .iter()
+            .any(|f| f.code == "FUZZ_ASSERTION_FAILED")
+    );
+
+    let dml_opts = FuzzOptions::new(
+        format!("sqlite://{}", db_path.display()),
+        "DELETE FROM orders",
+    );
+    let dml_err = fuzz_query(&dml_opts).unwrap_err();
+    assert_eq!(dml_err.code(), "E_CONFIG");
+    assert_eq!(
+        MutationKind::parse("null"),
+        Some(MutationKind::NullInjection)
+    );
+    assert_eq!(MutationKind::parse("bogus"), None);
 }

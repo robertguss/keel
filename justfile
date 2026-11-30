@@ -12,8 +12,14 @@ fmt-check:
 clippy:
     cargo clippy --workspace --all-targets --all-features -- -D warnings
 
+check-lean:
+    cargo check -p keel --no-default-features
+
 test:
     cargo test --workspace
+
+coverage:
+    cargo llvm-cov --workspace --exclude dapkeel --summary-only
 
 docs-gen:
     python3 scripts/update-cli-docs.py
@@ -21,25 +27,29 @@ docs-gen:
 docs-check:
     python3 scripts/update-cli-docs.py --check
 
+lint-scripts:
+    bash -n scripts/install.sh scripts/install-skills.sh
+    shellcheck scripts/install.sh scripts/install-skills.sh
+
 build:
     cargo build --release -p keel
 
 doctor:
     cargo run -q -p keel -- doctor
 
-check: fmt-check clippy test docs-check
+completions shell='zsh':
+    cargo run -q -p keel -- completions {{quote(shell)}}
+
+check: fmt-check clippy check-lean test docs-check lint-scripts
+
+install-local:
+    bash scripts/install.sh --method local
 
 install-cargo:
     bash scripts/install.sh --method cargo
 
-install-wheels:
-    bash scripts/install.sh --method wheel
+install-release:
+    bash scripts/install.sh --method release
 
 install-skills dir='.agents/skills':
     bash scripts/install-skills.sh {{quote(dir)}}
-
-check-releases:
-    for tool in datakeel sqlkeel loadkeel fetchkeel runkeel dapkeel statkeel mapkeel pgkeel litekeel maskkeel sheetkeel auditkeel scorekeel driftkeel evalkeel textkeel feakeel; do \
-        info="$(gh release view -R "robertguss/$tool" --json tagName,assets --jq '"\(.tagName) (\(.assets | length) assets)"' 2>/dev/null || echo 'no release')"; \
-        printf "%s: %s\n" "$tool" "$info"; \
-    done

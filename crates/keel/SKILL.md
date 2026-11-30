@@ -15,6 +15,7 @@ Useful hub commands:
 - `keel describe <verb> --format agent` — discover exact subcommands, flags, defaults, and env vars on demand.
 - `keel doctor --format agent` — inspect binary, packs, engines, and shims.
 - `keel shims install` — install legacy multi-call binary names.
+- `keel completions <bash|zsh|fish|powershell>` — generate shell completion scripts.
 - `keel pack list`, `keel pack info <name>`, and `keel pack canvas ...` — use first-party packs.
 - `keel init <DB_URL>` — initialize `.keel/keel.toml`, `.keel/graph.json`, and `.keel/mask.toml` for a project.
 - `keel graph show|refresh|verify` — inspect or maintain the deterministic project graph.
