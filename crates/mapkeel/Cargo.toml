@@ -1,0 +1,38 @@
+[package]
+name = "mapkeel"
+version = "0.2.0"
+edition.workspace = true
+rust-version = "1.88"
+description = "Blazing-fast, zero-Java/zero-Graphviz Rust SchemaSpy replacement: database cataloger, inline SVG/Mermaid ER diagrams, implicit cross-schema FK discovery, and agent schema maps."
+license.workspace = true
+repository.workspace = true
+homepage = "https://github.com/robertguss/mapkeel"
+keywords = ["database", "erd", "schema", "postgres", "documentation"]
+categories = ["command-line-utilities", "development-tools", "database"]
+
+[features]
+default = []
+# Statically vendor OpenSSL on Linux for portable manylinux wheels / release binaries.
+vendored-tls = ["native-tls/vendored"]
+
+[dependencies]
+clap = { workspace = true, features = ["env"] }
+indexmap = { workspace = true }
+native-tls = { workspace = true }
+owo-colors = { workspace = true }
+postgres = { workspace = true }
+postgres-native-tls = { workspace = true }
+rusqlite = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+serde_yaml_ng = { workspace = true }
+thiserror = { workspace = true }
+url = { workspace = true }
+
+[dev-dependencies]
+assert_cmd = { workspace = true }
+predicates = { workspace = true }
+tempfile = { workspace = true }
+
+[lints]
+workspace = true

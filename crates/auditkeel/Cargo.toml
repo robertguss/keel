@@ -1,0 +1,38 @@
+[package]
+name = "auditkeel"
+version = "0.1.0"
+edition.workspace = true
+rust-version = "1.88"
+description = "Blazing-fast, agent-first (DX + AX) Rust Proof-Carrying SQL Analysis Auditor for PostgreSQL: CTE waterfalls, join fan-out & coverage checks, grain verification, live query diffs, and offline HTML audit receipts."
+license.workspace = true
+repository.workspace = true
+homepage = "https://github.com/robertguss/auditkeel"
+keywords = ["sql", "postgres", "audit", "analytics", "data-quality"]
+categories = ["command-line-utilities", "development-tools", "database"]
+
+[features]
+default = []
+# Statically vendor OpenSSL on Linux for portable manylinux wheels / release binaries.
+vendored-tls = ["native-tls/vendored"]
+
+[dependencies]
+chrono = { workspace = true }
+clap = { workspace = true, features = ["env"] }
+indexmap = { workspace = true }
+native-tls = { workspace = true }
+owo-colors = { workspace = true }
+postgres = { workspace = true }
+postgres-native-tls = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+sqlparser = { workspace = true }
+toml = { workspace = true }
+
+[dev-dependencies]
+assert_cmd = { workspace = true }
+predicates = { workspace = true }
+tempfile = { workspace = true }
+
+[lints]
+workspace = true

@@ -1,0 +1,42 @@
+[package]
+name = "datakeel"
+version = "0.3.2"
+edition.workspace = true
+rust-version = "1.88"
+description = "Blazing-fast, agent-first (DX + AX) Rust data contract, schema drift, and codegen CLI with native ODCS v3 support."
+license.workspace = true
+repository.workspace = true
+homepage = "https://github.com/robertguss/datakeel"
+keywords = ["data-contracts", "odcs", "data-quality", "schema-drift", "cli"]
+categories = ["command-line-utilities", "development-tools", "database"]
+
+[features]
+default = []
+# Statically vendor OpenSSL on Linux for portable manylinux wheels / release binaries.
+vendored-tls = ["native-tls/vendored"]
+
+[dependencies]
+chrono = { workspace = true }
+clap = { workspace = true, features = ["env"] }
+csv = { workspace = true }
+indexmap = { workspace = true }
+native-tls = { workspace = true }
+owo-colors = { workspace = true }
+parquet = { workspace = true }
+postgres = { workspace = true }
+postgres-native-tls = { workspace = true }
+regex = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+serde_yaml_ng = { workspace = true }
+thiserror = { workspace = true }
+toml = { workspace = true }
+url = { workspace = true }
+
+[dev-dependencies]
+assert_cmd = { workspace = true }
+predicates = { workspace = true }
+tempfile = { workspace = true }
+
+[lints]
+workspace = true

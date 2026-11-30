@@ -1,0 +1,45 @@
+[package]
+name = "dapkeel"
+version = "0.1.1"
+edition.workspace = true
+rust-version = "1.88"
+description = "Blazing-fast, agent-first (DX + AX) Rust CLI for Instructure's Data Access Platform (Canvas Data 2) with ODCS contract export, streaming JSONL unpack, and atomic PostgreSQL COPY replication."
+license.workspace = true
+repository.workspace = true
+homepage = "https://github.com/robertguss/dapkeel"
+keywords = ["canvas", "instructure", "dap", "postgres", "etl"]
+categories = ["command-line-utilities", "development-tools", "database"]
+
+[features]
+default = []
+# Statically vendor OpenSSL on Linux for portable manylinux wheels / release binaries.
+vendored-tls = ["native-tls/vendored"]
+
+[dependencies]
+base64 = { workspace = true }
+chrono = { workspace = true }
+clap = { workspace = true, features = ["env"] }
+flate2 = { workspace = true }
+futures-util = { workspace = true }
+indexmap = { workspace = true }
+native-tls = { workspace = true }
+owo-colors = { workspace = true }
+postgres = { workspace = true }
+postgres-native-tls = { workspace = true }
+reqwest = { workspace = true, features = ["form", "stream"] }
+serde = { workspace = true }
+serde_json = { workspace = true }
+serde_yaml_ng = { workspace = true }
+thiserror = { workspace = true }
+tokio = { workspace = true, features = ["sync", "fs"] }
+url = { workspace = true }
+uuid = { workspace = true }
+
+[dev-dependencies]
+assert_cmd = { workspace = true }
+predicates = { workspace = true }
+tempfile = { workspace = true }
+wiremock = { workspace = true }
+
+[lints]
+workspace = true
