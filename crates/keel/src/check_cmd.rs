@@ -40,6 +40,129 @@ enum ArtifactKind {
     Pipeline,
 }
 
+#[derive(Debug, Clone, Serialize)]
+pub struct CheckRunOutput {
+    pub ok: bool,
+    pub project_root: PathBuf,
+    pub graph_grounded: bool,
+    pub checked_contracts: usize,
+    pub checked_sql: usize,
+    pub checked_features: usize,
+    pub checked_pipelines: usize,
+    pub error_count: usize,
+    pub warning_count: usize,
+    pub findings: Vec<keel_report::ReportFinding>,
+}
+
+pub fn run_check_files(
+    root: &Path,
+    files: &[PathBuf],
+    dialect_override: Option<&str>,
+    strict: bool,
+) -> Result<CheckRunOutput, String> {
+    let context = ProjectContext::discover(root).map_err(|error| error.to_string())?;
+    let effective_root = context
+        .as_ref()
+        .map(|ctx| ctx.root.clone())
+        .unwrap_or_else(|| root.to_path_buf());
+    let graph = context.as_ref().and_then(|ctx| ctx.graph.as_ref());
+    let catalog = graph
+        .map(DataGraph::to_sql_catalog)
+        .unwrap_or_else(sqlkeel::schema::SchemaCatalog::default);
+    let dialect = parse_dialect(dialect_override, graph)?;
+    let check_cfg = CheckConfig {
+        dialect,
+        select: HashSet::new(),
+        ignore: HashSet::new(),
+        fail_on: FailOnArg::Error,
+        max_diagnostics: 100,
+    };
+
+    let mut raw_findings = Vec::new();
+    let mut checked_contracts = 0usize;
+    let mut checked_sql = 0usize;
+    let mut checked_features = 0usize;
+    let mut checked_pipelines = 0usize;
+
+    for path in files {
+        if !path.is_file() {
+            continue;
+        }
+        for kind in classify_file(path) {
+            match kind {
+                ArtifactKind::Contract => {
+                    checked_contracts += 1;
+                    check_contract(path, &mut raw_findings);
+                }
+                ArtifactKind::Sql => {
+                    checked_sql += 1;
+                    check_sql(path, graph, &catalog, &check_cfg, &mut raw_findings);
+                }
+                ArtifactKind::Feature => {
+                    checked_features += 1;
+                    check_feature(path, &mut raw_findings);
+                }
+                ArtifactKind::Pipeline => {
+                    checked_pipelines += 1;
+                    check_pipeline(path, &mut raw_findings);
+                }
+            }
+        }
+    }
+
+    let findings: Vec<keel_report::ReportFinding> = raw_findings
+        .into_iter()
+        .map(|finding| keel_report::ReportFinding {
+            category: finding.category.to_string(),
+            severity: finding.severity.to_string(),
+            file: finding.file,
+            code: finding.code,
+            message: finding.message,
+            fix_hint: finding.fix_hint,
+        })
+        .collect();
+    let error_count = findings
+        .iter()
+        .filter(|finding| finding.severity == "error")
+        .count();
+    let warning_count = findings
+        .iter()
+        .filter(|finding| finding.severity == "warn")
+        .count();
+    let ok = error_count == 0 && (!strict || warning_count == 0);
+    Ok(CheckRunOutput {
+        ok,
+        project_root: effective_root,
+        graph_grounded: graph.is_some(),
+        checked_contracts,
+        checked_sql,
+        checked_features,
+        checked_pipelines,
+        error_count,
+        warning_count,
+        findings,
+    })
+}
+
+pub fn run_project_check(
+    root: &Path,
+    dialect_override: Option<&str>,
+    strict: bool,
+) -> Result<CheckRunOutput, String> {
+    let context = ProjectContext::discover(root).map_err(|error| error.to_string())?;
+    let effective_root = context
+        .as_ref()
+        .map(|ctx| ctx.root.clone())
+        .unwrap_or_else(|| root.to_path_buf());
+    let artifacts = discover_artifacts(&effective_root);
+    let mut files = Vec::new();
+    files.extend(artifact_paths(&effective_root, &artifacts.contracts));
+    files.extend(artifact_paths(&effective_root, &artifacts.sql_files));
+    files.extend(artifact_paths(&effective_root, &artifacts.feature_specs));
+    files.extend(artifact_paths(&effective_root, &artifacts.pipelines));
+    run_check_files(&effective_root, &files, dialect_override, strict)
+}
+
 pub fn check_command(args: &[OsString], format: OutputFormat) -> i32 {
     let parsed = match parse_check_args(args) {
         Ok(parsed) => parsed,

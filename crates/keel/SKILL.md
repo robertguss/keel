@@ -23,6 +23,9 @@ Useful hub commands:
 - `keel check [PATH]` — run the fast offline project gate over contracts, SQL, feature specs, and pipelines.
 - `keel audit <FILE.sql|--query SQL>` — audit SQLite or PostgreSQL SQL with automatic `.keel` database, rules, and graph hydration.
 - `keel twin [SOURCE] --out <TWIN.db>` — create zero-PII, edge-case-preserving production twins or surgical `--around <table>.<col>=<val>` N-hop bug-repro databases with zero-leak verification and `.keel.html` receipts.
+- `keel fuzz <FILE.sql|--query SQL>` — adversarially fuzz SQL queries in an isolated sandbox for NULL collapse, 1:N join fanout, division by zero, empty tables, and case/whitespace drift.
+- `keel report --out <FILE.keel.html>` — generate a unified self-contained offline `.keel.html` project dossier combining graph, checks, audits, fuzz runs, and embedded receipts.
+- `keel pr-gate [--base main] [--fuzz-changed] [--verify-graph]` — run the single-command CI / PR quality gate with Markdown PR comments and `.keel.html` CI artifacts.
 
 Global agent workflow:
 

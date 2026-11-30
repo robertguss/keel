@@ -4,9 +4,12 @@ mod check_cmd;
 mod cmdutil;
 mod describe;
 mod diff_cmd;
+mod fuzz_cmd;
 mod graph_cmd;
 mod inspect_cmd;
+mod pr_gate_cmd;
 mod registry;
+mod report_cmd;
 mod twin_cmd;
 
 use audit_cmd::audit_command;
@@ -14,10 +17,13 @@ use builtin::{doctor_command, extract_format, pack_command, shims_command, skill
 use check_cmd::check_command;
 use describe::render_describe;
 use diff_cmd::diff_command;
+use fuzz_cmd::fuzz_command;
 use graph_cmd::{graph_command, init_command};
 use inspect_cmd::inspect_command;
 use keel_core::cli::OutputFormat;
+use pr_gate_cmd::pr_gate_command;
 use registry::{core_engines, find_dispatch_engine, find_legacy};
+use report_cmd::report_command;
 use std::ffi::OsString;
 use std::io::Write;
 use std::path::Path;
@@ -106,6 +112,9 @@ where
         "check" => return builtin_with_format(&builtin_args, check_command),
         "audit" => return builtin_with_format(&builtin_args, audit_command),
         "twin" => return builtin_with_format(&builtin_args, twin_command),
+        "fuzz" => return builtin_with_format(&builtin_args, fuzz_command),
+        "report" => return builtin_with_format(&builtin_args, report_command),
+        "pr-gate" => return builtin_with_format(&builtin_args, pr_gate_command),
         "pack" => return builtin_with_format(&builtin_args, pack_command),
         _ => {}
     }
@@ -396,7 +405,7 @@ fn print_help() {
         .collect::<Vec<_>>()
         .join("\n");
     println!(
-        "keel {}\nUnified Keel data-stack CLI\n\nUsage:\n  keel <verb> [args...]\n  keel <hub-command> [args...]\n\nHub commands:\n  describe  Inspect the live CLI schema tree\n  skill     Print or install the compact agent router skill\n  shims     Install, inspect, or remove legacy binary symlinks\n  doctor    Report installation health\n  init      Initialize a .keel project graph\n  graph     Show, refresh, or verify the project graph\n  inspect   Polymorphically inspect targets or the project graph\n  diff      Polymorphically diff queries, schemas, files, and datasets\n  check     Run the fast offline project quality gate\n  twin      Create or verify zero-PII production twins and bug-repro DBs\n  pack      List, inspect, or dispatch first-party packs\n\nCore engines:\n{verbs}\n\nGlobal projection:\n  --format <auto|human|agent|json|md>\n  --fields <csv>\n  --max-tokens <n>\n  --no-color\n\nLegacy engine names and multi-call argv[0] shims are also supported.",
+        "keel {}\nUnified Keel data-stack CLI\n\nUsage:\n  keel <verb> [args...]\n  keel <hub-command> [args...]\n\nHub commands:\n  describe  Inspect the live CLI schema tree\n  skill     Print or install the compact agent router skill\n  shims     Install, inspect, or remove legacy binary symlinks\n  doctor    Report installation health\n  init      Initialize a .keel project graph\n  graph     Show, refresh, or verify the project graph\n  inspect   Polymorphically inspect targets or the project graph\n  diff      Polymorphically diff queries, schemas, files, and datasets\n  check     Run the fast offline project quality gate\n  twin      Create or verify zero-PII production twins and bug-repro DBs\n  fuzz      Adversarially fuzz SQL queries in an isolated sandbox\n  report    Generate a self-contained offline .keel.html project dossier\n  pr-gate   Run the single-command CI and pull request quality gate\n  pack      List, inspect, or dispatch first-party packs\n\nCore engines:\n{verbs}\n\nGlobal projection:\n  --format <auto|human|agent|json|md>\n  --fields <csv>\n  --max-tokens <n>\n  --no-color\n\nLegacy engine names and multi-call argv[0] shims are also supported.",
         env!("CARGO_PKG_VERSION")
     );
 }

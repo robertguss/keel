@@ -9,7 +9,9 @@ repository = "https://github.com/robertguss/keel-stack"
 
 [workspace.dependencies]
 keel-core = { path = "crates/keel-core" }
+keel-fuzz = { path = "crates/keel-fuzz" }
 keel-graph = { path = "crates/keel-graph" }
+keel-report = { path = "crates/keel-report" }
 keel-twin = { path = "crates/keel-twin" }
 datakeel = { path = "crates/datakeel" }
 sqlkeel = { path = "crates/sqlkeel" }

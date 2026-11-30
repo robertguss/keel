@@ -1811,6 +1811,7 @@ version = "0.1.0"
 dependencies = [
  "assert_cmd",
  "auditkeel",
+ "chrono",
  "clap",
  "dapkeel",
  "datakeel",
@@ -1819,7 +1820,9 @@ dependencies = [
  "feakeel",
  "fetchkeel",
  "keel-core",
+ "keel-fuzz",
  "keel-graph",
+ "keel-report",
  "keel-twin",
  "litekeel",
  "loadkeel",
@@ -1854,6 +1857,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "keel-fuzz"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "keel-core",
+ "keel-graph",
+ "keel-twin",
+ "rusqlite",
+ "serde",
+ "serde_json",
+ "sqlparser",
+ "tempfile",
+ "thiserror",
+]
+
+[[package]]
 name = "keel-graph"
 version = "0.1.0"
 dependencies = [
@@ -1872,6 +1891,14 @@ dependencies = [
  "tempfile",
  "thiserror",
  "toml",
+]
+
+[[package]]
+name = "keel-report"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
 ]
 
 [[package]]

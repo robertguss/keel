@@ -135,6 +135,15 @@ fn option_takes_value(key: &str) -> bool {
             | "lookup-threshold"
             | "mask-config"
             | "receipt"
+            | "mutations"
+            | "title"
+            | "audit"
+            | "fuzz"
+            | "input"
+            | "base"
+            | "files"
+            | "report"
+            | "github-comment"
     )
 }
 

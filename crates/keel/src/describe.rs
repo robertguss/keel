@@ -24,7 +24,7 @@ fn render_human(path: &[String]) -> String {
             .collect::<Vec<_>>()
             .join(", ");
         return format!(
-            "keel hub commands: describe, skill, shims, doctor, init, graph, inspect, diff, check, twin, pack\ncore verbs: {verbs}"
+            "keel hub commands: describe, skill, shims, doctor, init, graph, inspect, diff, check, twin, fuzz, report, pr-gate, pack\ncore verbs: {verbs}"
         );
     }
     serde_json::to_string_pretty(&describe_json(path)).unwrap_or_else(|_| "{}".to_string())
@@ -88,6 +88,9 @@ fn root_json() -> Value {
             builtin_json("diff"),
             builtin_json("check"),
             builtin_json("twin"),
+            builtin_json("fuzz"),
+            builtin_json("report"),
+            builtin_json("pr-gate"),
             pack_json()
         ],
         "core_engines": core,
@@ -226,6 +229,55 @@ fn builtin_json(name: &str) -> Value {
                 {"name":"create","args":[],"subcommands":[],"exit_codes":exit_codes()},
                 {"name":"verify","args":[],"subcommands":[],"exit_codes":exit_codes()}
             ],
+            "exit_codes":exit_codes()
+        }),
+        "fuzz" => json!({
+            "name":"fuzz",
+            "about":"Adversarially fuzz SQL queries in an isolated sandbox for NULL, fanout, zero-division, and drift bugs",
+            "args":[
+                schema_arg("file", None, false, false, "FILE", (vec![], vec![], None)),
+                schema_arg("db", Some("db"), false, false, "DB_URL", (vec![], vec![], Some("DATABASE_URL"))),
+                schema_arg("query", Some("query"), false, false, "SQL", (vec![], vec![], None)),
+                schema_arg("mutations", Some("mutations"), false, false, "CSV", (vec![], vec![], None)),
+                schema_arg("assert", Some("assert"), false, true, "EXPR", (vec![], vec![], None)),
+                schema_arg("strict", Some("strict"), false, false, "BOOL", (vec![], vec![], None)),
+                schema_arg("receipt", Some("receipt"), false, false, "PATH", (vec![], vec![], None)),
+                schema_arg("format", Some("format"), false, false, "FORMAT", (vec!["auto","human","agent","json","md"], vec!["auto"], None))
+            ],
+            "subcommands":[],
+            "exit_codes":exit_codes()
+        }),
+        "report" => json!({
+            "name":"report",
+            "about":"Generate a self-contained offline .keel.html project quality & trust dossier",
+            "args":[
+                schema_arg("out", Some("out"), false, false, "PATH", (vec![], vec!["keel-report.keel.html"], None)),
+                schema_arg("title", Some("title"), false, false, "TEXT", (vec![], vec![], None)),
+                schema_arg("audit", Some("audit"), false, true, "FILE", (vec![], vec![], None)),
+                schema_arg("fuzz", Some("fuzz"), false, true, "FILE", (vec![], vec![], None)),
+                schema_arg("input", Some("input"), false, true, "PATH", (vec![], vec![], None)),
+                schema_arg("db", Some("db"), false, false, "DB_URL", (vec![], vec![], Some("DATABASE_URL"))),
+                schema_arg("format", Some("format"), false, false, "FORMAT", (vec!["auto","human","agent","json","md"], vec!["auto"], None))
+            ],
+            "subcommands":[],
+            "exit_codes":exit_codes()
+        }),
+        "pr-gate" => json!({
+            "name":"pr-gate",
+            "about":"Run the single-command CI and pull request quality gate across changed files",
+            "args":[
+                schema_arg("base", Some("base"), false, false, "REF", (vec![], vec![], None)),
+                schema_arg("files", Some("files"), false, false, "CSV", (vec![], vec![], None)),
+                schema_arg("all", Some("all"), false, false, "BOOL", (vec![], vec![], None)),
+                schema_arg("strict", Some("strict"), false, false, "BOOL", (vec![], vec![], None)),
+                schema_arg("verify-graph", Some("verify-graph"), false, false, "BOOL", (vec![], vec![], None)),
+                schema_arg("audit-changed", Some("audit-changed"), false, false, "BOOL", (vec![], vec![], None)),
+                schema_arg("fuzz-changed", Some("fuzz-changed"), false, false, "BOOL", (vec![], vec![], None)),
+                schema_arg("report", Some("report"), false, false, "PATH", (vec![], vec![], None)),
+                schema_arg("github-comment", Some("github-comment"), false, false, "PATH", (vec![], vec![], None)),
+                schema_arg("format", Some("format"), false, false, "FORMAT", (vec!["auto","human","agent","json","md"], vec!["auto"], None))
+            ],
+            "subcommands":[],
             "exit_codes":exit_codes()
         }),
         _ => json!({"name":name,"error":"unknown command","exit_codes":exit_codes()}),
